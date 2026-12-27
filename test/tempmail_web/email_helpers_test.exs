@@ -7,7 +7,8 @@ defmodule TempmailWeb.EmailHelpersTest do
   # the real HTML body; the viewer must fall back to HTML, not show a blank.
   @html_only %{
     "text" => "",
-    "html" => "<html><head><title>Ignore</title></head><body><p>Code: <b>3443</b></p></body></html>"
+    "html" =>
+      "<html><head><title>Ignore</title></head><body><p>Code: <b>3443</b></p></body></html>"
   }
 
   describe "presence/1" do
@@ -37,6 +38,21 @@ defmodule TempmailWeb.EmailHelpersTest do
     test "prepends base target so links open in a new tab" do
       assert email_srcdoc(@html_only) =~ ~s(<base target="_blank">)
       assert email_srcdoc(@html_only) =~ "Code: <b>3443</b>"
+    end
+  end
+
+  describe "verification_code/1" do
+    test "detects plain text, subject and HTML codes and keeps leading zeroes" do
+      assert verification_code(%{"text" => "Your code is 002948. © 2026"}) == "002948"
+      assert verification_code(%{"subject" => "812004 is your login code"}) == "812004"
+      assert verification_code(@html_only) == "3443"
+      assert verification_code(%{"text" => "Código: 245198"}) == "245198"
+    end
+
+    test "ignores unrelated, short and ambiguous numbers" do
+      refute verification_code(%{"subject" => "Order confirmation 549901"})
+      refute verification_code(%{"text" => "Code: 123"})
+      refute verification_code(%{"text" => "Code 5124, previous code 4025"})
     end
   end
 

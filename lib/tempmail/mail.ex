@@ -289,6 +289,13 @@ defmodule Tempmail.Mail do
       redis(["DEL", temp_key(address)])
       redis(["DEL", inbox_key(address)])
 
+      Phoenix.PubSub.broadcast_from(
+        Tempmail.PubSub,
+        self(),
+        inbox_topic(address),
+        {:temp_email_promoted, mailbox.address}
+      )
+
       track_temp_session(
         user,
         %{"address" => address, "domain" => mailbox.domain, "expiresAt" => year_from_now_ms()},
@@ -399,7 +406,7 @@ defmodule Tempmail.Mail do
 
         Phoenix.PubSub.broadcast(
           Tempmail.PubSub,
-          inbox_topic(mailbox.address),
+          mailbox_topic(mailbox.id),
           {:persistent_email, email}
         )
 
@@ -574,6 +581,7 @@ defmodule Tempmail.Mail do
   end
 
   def inbox_topic(address), do: "inbox:#{String.downcase(address)}"
+  def mailbox_topic(mailbox_id), do: "mailbox:#{mailbox_id}"
 
   def reserved_address?(address) do
     address

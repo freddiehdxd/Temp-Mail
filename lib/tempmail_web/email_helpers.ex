@@ -28,6 +28,46 @@ defmodule TempmailWeb.EmailHelpers do
     ~s(<base target="_blank">) <> (email["html"] || "")
   end
 
+  # Keep remote resources off until the reader explicitly opts in.
+  def private_srcdoc(email) do
+    ~s(<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: cid:; style-src 'unsafe-inline'; font-src data:">) <>
+      ~s(<meta name="referrer" content="no-referrer">) <> email_srcdoc(email)
+  end
+
+  @doc "Extract an unambiguous code near a verification label, never a bare order number."
+  def verification_code(email) do
+    body = presence(email["text"]) || strip_tags(email["html"] || "")
+    text = (email["subject"] || "") <> " " <> String.slice(body, 0, 2000)
+
+    label =
+      ~r/\b(?:code|passcode|otp|pin|código|codice|código de verificación|验证码|驗證碼|認証コード|인증번호|код)\b/iu
+
+    matches = Regex.split(label, text, include_captures: true)
+
+    # Limit the match to numbers adjacent to an explicit code label. Ignore
+    # unrelated numbers such as years, invoice numbers and tracking IDs.
+    matches
+    |> Enum.chunk_every(3, 2, :discard)
+    |> Enum.flat_map(fn [before, _, after_label] ->
+      leading =
+        Regex.run(
+          ~r/\b([0-9]{4,8})\s+(?:is your |is the )?(?:verification |security |login |sign-in |one-time )?$/iu,
+          before, capture: :all_but_first)
+
+      trailing =
+        Regex.run(~r/^[\s:：#–—-]*(?:is\s*)?[:：\s]*([0-9]{4,8})\b/iu, after_label,
+          capture: :all_but_first
+        )
+
+      (leading || []) ++ (trailing || [])
+    end)
+    |> Enum.uniq()
+    |> case do
+      [code] -> code
+      _ -> nil
+    end
+  end
+
   @doc "Plain-text snippet for inbox list rows."
   def email_preview(email) do
     (presence(email["text"]) || strip_tags(email["html"] || ""))

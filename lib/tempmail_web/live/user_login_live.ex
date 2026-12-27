@@ -3,18 +3,7 @@ defmodule TempmailWeb.UserLoginLive do
 
   def render(assigns) do
     ~H"""
-    <div class="relative -mt-16 flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-b from-indigo-50 via-white to-white px-4 py-24 sm:-mt-20">
-      <div class="pointer-events-none absolute inset-0 overflow-hidden">
-        <div class="absolute -left-40 top-0 h-96 w-96 rounded-full bg-purple-300 opacity-30 blur-3xl">
-        </div>
-        <div class="absolute -right-40 top-0 h-96 w-96 rounded-full bg-indigo-300 opacity-30 blur-3xl">
-        </div>
-        <div class="absolute bottom-0 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-pink-300 opacity-20 blur-3xl">
-        </div>
-        <div class="absolute inset-0 bg-[linear-gradient(to_right,#8882_1px,transparent_1px),linear-gradient(to_bottom,#8882_1px,transparent_1px)] bg-[size:24px_24px] opacity-20">
-        </div>
-      </div>
-
+    <div class="tm-auth">
       <div class="relative z-10 w-full max-w-md">
         <div class="rounded-3xl p-8 shadow-xl glass">
           <div class="mb-8 text-center">
@@ -50,7 +39,6 @@ defmodule TempmailWeb.UserLoginLive do
               </svg>
               Continue with Google
             </a>
-
           </div>
 
           <div class="my-6 flex items-center gap-3">
@@ -159,6 +147,6 @@ defmodule TempmailWeb.UserLoginLive do
   def mount(_params, _session, socket) do
     email = Phoenix.Flash.get(socket.assigns.flash, :email)
     form = to_form(%{"email" => email}, as: "user")
-    {:ok, assign(socket, form: form), temporary_assigns: [form: form]}
+    {:ok, assign(socket, form: form, page_title: "Sign in"), temporary_assigns: [form: form]}
   end
 end

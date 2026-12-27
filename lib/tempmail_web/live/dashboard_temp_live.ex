@@ -1,8 +1,7 @@
 defmodule TempmailWeb.DashboardTempLive do
   use TempmailWeb, :live_view
 
-  import TempmailWeb.EmailHelpers
-
+  import TempmailWeb.InboxComponents
   alias Tempmail.Mail
 
   @impl true
@@ -15,6 +14,7 @@ defmodule TempmailWeb.DashboardTempLive do
      |> assign(:sessions, Mail.list_temp_email_sessions(socket.assigns.current_user))
      |> assign(:temp_email, nil)
      |> assign(:emails, [])
+     |> assign(:remote_images, false)
      |> assign(:selected_email, nil)
      |> assign(:ttl, 0)
      |> assign(:tick_ref, nil)
@@ -93,10 +93,14 @@ defmodule TempmailWeb.DashboardTempLive do
     end
   end
 
+  def handle_event("load_images", _, socket), do: {:noreply, assign(socket, :remote_images, true)}
+
   def handle_event("select", %{"id" => id}, socket) do
     email = Enum.find(socket.assigns.emails, &(&1["id"] == id))
     if email && temp_address(socket), do: Mail.mark_temp_email_read(temp_address(socket), id)
-    {:noreply, assign(socket, :selected_email, email && Map.put(email, "read", true))}
+
+    {:noreply,
+     assign(socket, selected_email: email && Map.put(email, "read", true), remote_images: false)}
   end
 
   def handle_event("back", _params, socket), do: {:noreply, assign(socket, :selected_email, nil)}
@@ -118,33 +122,53 @@ defmodule TempmailWeb.DashboardTempLive do
   end
 
   def handle_info(:tick, socket) do
-    {:noreply,
-     socket
-     |> assign(:ttl, 0)
-     |> assign(:temp_email, nil)
-     |> assign(:emails, [])
-     |> assign(:selected_email, nil)
-     |> assign(:tick_ref, nil)}
+    {:noreply, clear_inbox(socket)}
+  end
+
+  def handle_info({:temp_email_promoted, address}, socket) do
+    if address == temp_address(socket) do
+      {:noreply, generate_temp_email(clear_inbox(socket))}
+    else
+      {:noreply, socket}
+    end
   end
 
   def handle_info({:inbox_email, message}, socket) do
-    {:noreply, assign(socket, :emails, [message | socket.assigns.emails])}
+    if message["to"] == temp_address(socket),
+      do: {:noreply, assign(socket, :emails, [message | socket.assigns.emails])},
+      else: {:noreply, socket}
   end
 
   def handle_info({:inbox_updated, messages}, socket) do
-    {:noreply, assign(socket, :emails, messages)}
+    case messages do
+      [] ->
+        handle_event("refresh", %{}, socket)
+
+      [first | _] ->
+        if first["to"] == temp_address(socket),
+          do: {:noreply, assign(socket, :emails, messages)},
+          else: {:noreply, socket}
+    end
+  end
+
+  defp clear_inbox(socket) do
+    if address = temp_address(socket),
+      do: Phoenix.PubSub.unsubscribe(Tempmail.PubSub, Mail.inbox_topic(address))
+
+    if ref = socket.assigns.tick_ref, do: Process.cancel_timer(ref)
+    assign(socket, ttl: 0, temp_email: nil, emails: [], selected_email: nil, tick_ref: nil)
   end
 
   defp generate_temp_email(socket, domain \\ "") do
     case Mail.create_temp_email(%{"domain" => domain}) do
       {:ok, temp_email} ->
+        socket = clear_inbox(socket)
         address = temp_email[:address] || temp_email["address"]
         Mail.extend_temp_email(address, Mail.default_ttl(), socket.assigns.current_user)
 
         if connected?(socket),
           do: Phoenix.PubSub.subscribe(Tempmail.PubSub, Mail.inbox_topic(address))
 
-        if ref = socket.assigns[:tick_ref], do: Process.cancel_timer(ref)
         tick_ref = Process.send_after(self(), :tick, 1_000)
 
         socket
@@ -166,31 +190,14 @@ defmodule TempmailWeb.DashboardTempLive do
     end
   end
 
-  defp temp_address(%{assigns: %{temp_email: nil}}), do: nil
-
-  defp temp_address(%{assigns: %{temp_email: %{} = email}}),
-    do: email[:address] || email["address"]
+  defp temp_address(%{assigns: %{temp_email: email}}), do: temp_address(email)
+  defp temp_address(nil), do: nil
+  defp temp_address(email), do: email[:address] || email["address"]
 
   defp format_ttl(seconds) do
     minutes = div(seconds || 0, 60)
     secs = rem(seconds || 0, 60)
     "#{minutes}:#{String.pad_leading(Integer.to_string(secs), 2, "0")}"
-  end
-
-  defp format_received(nil), do: ""
-
-  defp format_received(value) when is_integer(value) do
-    value
-    |> DateTime.from_unix!(:millisecond)
-    |> Calendar.strftime("%b %-d, %H:%M")
-  rescue
-    _ -> ""
-  end
-
-  defp format_received(value) when is_binary(value), do: value
-
-  defp email_initial(email) do
-    email |> Map.get("from", "M") |> String.first() |> Kernel.||("M") |> String.upcase()
   end
 
   defp dashboard_path("en", href), do: href

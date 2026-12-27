@@ -1,1199 +1,356 @@
 <div
   id="top"
   phx-hook="TempMailPersist"
-  data-address={@temp_email && (@temp_email[:address] || @temp_email["address"])}
-  class="-mt-14 min-h-screen overflow-hidden"
+  data-address={temp_address(assigns)}
+  data-copied={TempmailWeb.I18n.t(@locale, "common.copied", "Copied!")}
+  class="tm-home"
 >
-  <div class="absolute inset-x-0 top-0 h-[600px] bg-gradient-to-b from-indigo-50 via-white to-white"></div>
-  <section class="relative pt-[58px] pb-16 sm:pb-20 lg:pb-24">
-    <div class="absolute inset-0 overflow-hidden">
-      <div class="absolute top-0 -left-40 h-96 w-96 rounded-full bg-purple-300 opacity-30 mix-blend-multiply blur-3xl filter animate-blob">
-      </div>
-      <div class="animation-delay-2000 absolute top-0 -right-40 h-96 w-96 rounded-full bg-indigo-300 opacity-30 mix-blend-multiply blur-3xl filter animate-blob">
-      </div>
-      <div class="animation-delay-4000 absolute -bottom-32 left-1/2 h-96 w-96 rounded-full bg-pink-300 opacity-30 mix-blend-multiply blur-3xl filter animate-blob">
-      </div>
-      <div class="absolute inset-0 bg-[linear-gradient(to_right,#8882_1px,transparent_1px),linear-gradient(to_bottom,#8882_1px,transparent_1px)] bg-[size:24px_24px] opacity-30">
-      </div>
-      <div class="absolute left-1/2 top-1/2 h-[800px] w-[800px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(99,102,241,0.1),transparent_60%)]">
-      </div>
+  <div class="tm-work">
+    <div :if={@error} role="alert" class="mb-4 rounded-xl bg-red-50 p-4 text-red-700">
+      {@error}
     </div>
-
-    <div class="container relative z-10 mx-auto translate-y-px px-4">
-      <div class="mb-5 flex justify-center animate-fade-in-up">
-        <div class="inline-flex items-center gap-2 rounded-full bg-indigo-100 px-4 py-2 text-sm font-medium text-indigo-700">
-          <.icon name="hero-bolt" class="h-4 w-4 fill-current" />
-          <span>
-            {TempmailWeb.I18n.t(
-              @locale,
-              "home.heroBadge",
-              "No account needed - your inbox is ready the moment the page loads"
-            )}
-          </span>
+    <%= if @temp_email do %>
+      <section class="tm-ticket" aria-labelledby="tm-title">
+        <div class="tm-horizon" aria-hidden="true">
+          <svg class="tm-trail" viewBox="0 0 340 150" fill="none">
+            <path
+              d="M0 140C60 88 150 143 145 85S50 99 123 108Q191 119 274 47"
+              stroke="white"
+              stroke-width="1.7"
+              stroke-dasharray="5 7"
+              stroke-linecap="round"
+            />
+          </svg>
+          <img class="tm-plane" src={~p"/images/plane.svg"} width="110" height="88" alt="" />
         </div>
-      </div>
-
-      <div class="mx-auto mb-8 max-w-4xl text-center">
-        <h1 class="mb-4 text-4xl font-bold leading-tight sm:text-5xl md:text-6xl lg:text-7xl animate-fade-in-up">
-          <span class="gradient-text">
-            {TempmailWeb.I18n.t(
-              @locale,
-              "home.title",
-              "Free Temporary Email - Disposable Inbox in Seconds"
-            )}
-          </span>
-        </h1>
-        <p class="stagger-1 mx-auto max-w-2xl text-xl text-slate-500 sm:text-2xl animate-fade-in-up">
-          {TempmailWeb.I18n.t(
-            @locale,
-            "home.subtitle",
-            "Get free instant disposable email addresses to protect your privacy"
-          )}
-        </p>
-      </div>
-
-      <div class="stagger-2 animate-fade-in-up">
-        <%= if @temp_email do %>
-          <section class="mx-auto w-full max-w-5xl space-y-6">
-            <div class="overflow-visible rounded-3xl glass shadow-glow">
-              <div class="h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
-              <div class="p-6 sm:p-8">
-                <div class="flex flex-col items-center gap-6 lg:flex-row lg:gap-8">
-                  <div class="flex-shrink-0">
-                    <div class="relative inline-flex items-center justify-center">
-                      <svg width="120" height="120" class="-rotate-90 transform">
-                        <circle
-                          cx="60"
-                          cy="60"
-                          r="57"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="6"
-                          class="text-slate-200"
-                        />
-                        <circle
-                          cx="60"
-                          cy="60"
-                          r="57"
-                          fill="none"
-                          stroke-width="6"
-                          stroke-linecap="round"
-                          stroke-dasharray="358"
-                          stroke-dashoffset="80"
-                          class="stroke-emerald-500 transition-all duration-1000 ease-linear"
-                        />
-                      </svg>
-                      <div class="absolute inset-0 flex flex-col items-center justify-center">
-                        <.icon name="hero-clock" class="mb-1 h-5 w-5 text-slate-500" />
-                        <span class="font-mono text-2xl font-bold tabular-nums">
-                          {format_ttl(@ttl)}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="min-w-0 flex-1 text-center lg:text-left">
-                    <p class="mb-2 flex items-center justify-center gap-2 text-sm text-slate-500 lg:justify-start">
-                      <.icon name="hero-shield-check" class="h-4 w-4" />
-                      {TempmailWeb.I18n.t(@locale, "home.yourEmail", "Your Temporary Email")}
-                    </p>
-                    <button
-                      id="copy-address"
-                      phx-hook="Clipboard"
-                      data-copy={temp_address(assigns)}
-                      class="group relative block w-full cursor-pointer rounded-2xl border-2 border-dashed border-slate-300 bg-white p-4 font-mono text-xl font-bold text-slate-900 transition-colors hover:border-indigo-500 sm:text-2xl lg:text-3xl"
-                    >
-                      <span class="break-all">{temp_address(assigns)}</span>
-                      <span class="absolute inset-0 rounded-2xl bg-gradient-to-r from-indigo-500/0 via-indigo-500/5 to-purple-500/0 opacity-0 transition-opacity group-hover:opacity-100">
-                      </span>
-                    </button>
-                  </div>
-
-                  <div class="flex flex-shrink-0 flex-col gap-3">
-                    <button
-                      id="copy-address-button"
-                      phx-hook="Clipboard"
-                      data-copy={temp_address(assigns)}
-                      class="tm-btn-gradient min-w-40 gap-2 hover-glow"
-                    >
-                      <.icon name="hero-clipboard" class="h-5 w-5" />
-                      {TempmailWeb.I18n.t(@locale, "home.copyEmail", "Copy Email Address")}
-                    </button>
-                    <div class="relative flex gap-2">
-                      <button
-                        phx-click="extend"
-                        phx-value-duration="hour"
-                        class="tm-btn-outline flex-1 gap-2"
-                      >
-                        <.icon name="hero-clock" class="h-4 w-4" /> Extend
-                      </button>
-                      <button phx-click="generate" class="tm-btn-outline flex-1 gap-2">
-                        <.icon name="hero-arrow-path" class="h-4 w-4" /> New
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="overflow-hidden rounded-3xl glass shadow-glow">
-              <div class="flex items-center justify-between border-b border-slate-200 p-4 sm:p-6">
-                <div class="flex items-center gap-3">
-                  <div class="relative">
-                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600">
-                      <.icon name="hero-inbox" class="h-5 w-5 text-white" />
-                    </div>
-                    <span
-                      :if={Enum.any?(@emails, &(&1["read"] != true))}
-                      class="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs font-bold text-white animate-bounce-subtle"
-                    >
-                      {Enum.count(@emails, &(&1["read"] != true))}
-                    </span>
-                  </div>
-                  <div>
-                    <h2 class="text-lg font-semibold">
-                      {TempmailWeb.I18n.t(@locale, "inbox.title", "Inbox")}
-                    </h2>
-                    <p class="text-sm text-slate-500">
-                      {if @emails == [],
-                        do: TempmailWeb.I18n.t(@locale, "home.noEmails", "No messages yet"),
-                        else: "#{length(@emails)} messages"}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  phx-click="refresh"
-                  class="rounded-xl p-2 text-slate-500 hover:bg-slate-100"
-                >
-                  <.icon name="hero-arrow-path" class="h-4 w-4" />
-                </button>
-              </div>
-              <div class="max-h-[600px] min-h-[400px] overflow-auto">
-                <div :if={@selected_email} class="animate-slide-in-right">
-                  <div class="flex items-center justify-between border-b border-slate-200 bg-slate-50 p-4">
-                    <button
-                      phx-click="back"
-                      class="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-white"
-                    >
-                      <.icon name="hero-arrow-left" class="h-4 w-4" /> Back to Inbox
-                    </button>
-                    <button
-                      phx-click="delete"
-                      phx-value-id={@selected_email["id"]}
-                      class="inline-flex items-center gap-2 rounded-xl bg-red-500 px-3 py-2 text-sm font-semibold text-white hover:bg-red-600"
-                    >
-                      <.icon name="hero-trash" class="h-4 w-4" />
-                      {TempmailWeb.I18n.t(@locale, "common.delete", "Delete")}
-                    </button>
-                  </div>
-                  <div class="p-6">
-                    <div class="mb-6">
-                      <h2 class="mb-4 text-2xl font-bold">
-                        {@selected_email["subject"] ||
-                          TempmailWeb.I18n.t(@locale, "inbox.noSubject", "(No Subject)")}
-                      </h2>
-                      <div class="flex flex-wrap items-center gap-4 text-sm">
-                        <div class="flex items-center gap-2">
-                          <div class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 font-semibold text-white">
-                            {email_initial(@selected_email)}
-                          </div>
-                          <div>
-                            <p class="font-medium">{@selected_email["from"]}</p>
-                            <p class="text-slate-500">
-                              {format_received(
-                                @selected_email["receivedAt"] || @selected_email["received_at"]
-                              )}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      <div
-                        :if={length(@selected_email["attachments"] || []) > 0}
-                        class="mt-4 flex items-center gap-2 rounded-xl bg-slate-50 p-3"
-                      >
-                        <.icon name="hero-paper-clip" class="h-4 w-4 text-slate-500" />
-                        <span class="text-sm text-slate-500">
-                          {length(@selected_email["attachments"] || [])} attachments
-                        </span>
-                      </div>
-                    </div>
-                    <div class="max-h-[400px] overflow-auto rounded-2xl border border-slate-200 bg-white">
-                      <iframe
-                        :if={email_html?(@selected_email)}
-                        sandbox="allow-popups allow-popups-to-escape-sandbox"
-                        srcdoc={email_srcdoc(@selected_email)}
-                        title="Email content"
-                        class="h-[400px] w-full border-0 bg-white"
-                      >
-                      </iframe>
-                      <pre
-                        :if={!email_html?(@selected_email)}
-                        class="whitespace-pre-wrap p-6 font-sans text-sm"
-                      >{presence(@selected_email["text"]) || "No content"}</pre>
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  :if={!@selected_email && @emails == []}
-                  class="flex flex-col items-center justify-center px-4 py-20 text-center"
-                >
-                  <div class="relative mb-6 h-24 w-24">
-                    <div class="absolute inset-0 rounded-full bg-gradient-to-br from-slate-100 to-slate-200">
-                    </div>
-                    <div class="absolute inset-0 flex items-center justify-center">
-                      <.icon
-                        name="hero-envelope"
-                        class="h-10 w-10 text-slate-400 animate-bounce-subtle"
-                      />
-                    </div>
-                  </div>
-                  <h3 class="mb-2 text-xl font-semibold">
-                    {TempmailWeb.I18n.t(@locale, "home.noEmails", "No emails yet")}
-                  </h3>
-                  <p class="mb-6 max-w-sm text-slate-500">
-                    {TempmailWeb.I18n.t(
-                      @locale,
-                      "home.waitingForEmails",
-                      "Waiting for incoming emails..."
-                    )}
-                  </p>
-                  <div class="flex items-center gap-3 rounded-full bg-slate-100 px-4 py-2 text-sm text-slate-600">
-                    <span class="relative flex h-3 w-3">
-                      <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-indigo-400 opacity-75">
-                      </span>
-                      <span class="relative inline-flex h-3 w-3 rounded-full bg-indigo-500">
-                      </span>
-                    </span>
-                    <span>
-                      {TempmailWeb.I18n.t(
-                        @locale,
-                        "home.status.liveUpdates",
-                        "Live updates enabled"
-                      )}
-                    </span>
-                  </div>
-                </div>
-
-                <div
-                  :if={!@selected_email && @emails != []}
-                  class="divide-y divide-slate-200"
-                >
-                  <button
-                    :for={{email, index} <- Enum.with_index(@emails)}
-                    phx-click="select"
-                    phx-value-id={email["id"]}
-                    class={[
-                      "flex w-full cursor-pointer items-center gap-4 p-4 text-left transition-all email-item-hover sm:p-5 animate-fade-in-up",
-                      email["read"] != true && "bg-indigo-50/50"
-                    ]}
-                    style={"animation-delay: #{index * 0.05}s"}
-                  >
-                    <div class={[
-                      "flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full transition-all",
-                      email["read"] == true && "bg-slate-100",
-                      email["read"] != true &&
-                        "bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-indigo-500/25"
-                    ]}>
-                      <.icon
-                        :if={email["read"] == true}
-                        name="hero-envelope"
-                        class="h-5 w-5 text-slate-400"
-                      />
-                      <span :if={email["read"] != true} class="font-semibold text-white">
-                        {email_initial(email)}
-                      </span>
-                    </div>
-
-                    <div class="min-w-0 flex-1">
-                      <div class="mb-1 flex items-center gap-2">
-                        <span class={[
-                          "truncate font-medium",
-                          email["read"] != true && "text-slate-900",
-                          email["read"] == true && "text-slate-500"
-                        ]}>
-                          {email["from"]}
-                        </span>
-                        <span
-                          :if={email["read"] != true}
-                          class="rounded-full bg-indigo-500 px-2 py-0.5 text-xs font-semibold text-white animate-pulse-glow"
-                        >
-                          New
-                        </span>
-                      </div>
-                      <p class={[
-                        "truncate text-sm",
-                        email["read"] != true && "font-semibold text-slate-900",
-                        email["read"] == true && "text-slate-500"
-                      ]}>
-                        {email["subject"] ||
-                          TempmailWeb.I18n.t(@locale, "inbox.noSubject", "(No Subject)")}
-                      </p>
-                      <p
-                        :if={email_preview(email) != ""}
-                        class="mt-1 truncate text-xs text-slate-500"
-                      >
-                        {email_preview(email)}
-                      </p>
-                    </div>
-
-                    <div class="flex flex-shrink-0 flex-col items-end gap-2">
-                      <span class="text-xs text-slate-500">
-                        {format_received(email["receivedAt"] || email["received_at"])}
-                      </span>
-                      <div class="flex items-center gap-1">
-                        <.icon
-                          :if={length(email["attachments"] || []) > 0}
-                          name="hero-paper-clip"
-                          class="h-3.5 w-3.5 text-slate-500"
-                        />
-                        <.icon name="hero-chevron-right" class="h-4 w-4 text-slate-500" />
-                      </div>
-                    </div>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-3 gap-4">
-              <div class="rounded-2xl p-4 text-center glass card-hover animate-fade-in-up">
-                <.icon name="hero-shield-check" class="mx-auto mb-2 h-6 w-6 text-indigo-500" />
-                <p class="text-sm font-semibold">
-                  {TempmailWeb.I18n.t(@locale, "home.quickStats.private", "Private")}
-                </p>
-                <p class="text-xs text-slate-500">
-                  {TempmailWeb.I18n.t(@locale, "home.quickStats.endToEnd", "Erased on expiry")}
-                </p>
-              </div>
-              <div class="rounded-2xl p-4 text-center glass card-hover animate-fade-in-up">
-                <.icon name="hero-bolt" class="mx-auto mb-2 h-6 w-6 text-indigo-500" />
-                <p class="text-sm font-semibold">
-                  {TempmailWeb.I18n.t(@locale, "home.quickStats.instant", "Instant")}
-                </p>
-                <p class="text-xs text-slate-500">
-                  {TempmailWeb.I18n.t(@locale, "home.quickStats.realTime", "Real-time")}
-                </p>
-              </div>
-              <div class="rounded-2xl p-4 text-center glass card-hover animate-fade-in-up">
-                <.icon name="hero-trash" class="mx-auto mb-2 h-6 w-6 text-indigo-500" />
-                <p class="text-sm font-semibold">
-                  {TempmailWeb.I18n.t(@locale, "home.quickStats.autoDelete", "Auto-delete")}
-                </p>
-                <p class="text-xs text-slate-500">
-                  {TempmailWeb.I18n.t(@locale, "home.quickStats.tenMinutes", "10 min default")}
-                </p>
-              </div>
-            </div>
-          </section>
-        <% else %>
-          <section class="mx-auto w-full max-w-5xl">
-            <div class="rounded-3xl p-12 text-center glass shadow-glow-lg animate-scale-in">
-              <div class="relative mx-auto mb-8 h-24 w-24">
-                <div class="absolute inset-0 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 animate-pulse-glow">
-                </div>
-                <div class="absolute inset-2 flex items-center justify-center rounded-full bg-white">
-                  <.icon name="hero-envelope" class="h-10 w-10 text-indigo-500" />
-                </div>
-              </div>
-              <h2 class="gradient-text mb-3 text-2xl font-bold">
-                {TempmailWeb.I18n.t(@locale, "home.preparing.title", "Your temporary inbox")}
-              </h2>
-              <p class="mx-auto mb-6 max-w-xl text-slate-500">
-                {TempmailWeb.I18n.t(
-                  @locale,
-                  "home.preparing.description",
-                  "A random address is created for you the moment this page loads - no form, no registration. Mail sent to it appears below in real time, and the whole inbox erases itself when its timer runs out: after 10 minutes by default, or up to 30 days if you extend it with a free account."
-                )}
-              </p>
-              <div class="flex items-center justify-center gap-3">
-                <div class="h-3 w-3 rounded-full bg-indigo-500 animate-bounce" style="animation-delay: 0s"></div>
-                <div class="h-3 w-3 rounded-full bg-purple-500 animate-bounce" style="animation-delay: 0.15s"></div>
-                <div class="h-3 w-3 rounded-full bg-pink-500 animate-bounce" style="animation-delay: 0.3s"></div>
-              </div>
-            </div>
-          </section>
-        <% end %>
-      </div>
-    </div>
-  </section>
-
-  <section class="relative overflow-hidden py-16">
-    <div class="absolute inset-0 bg-gradient-to-r from-indigo-600 to-purple-600"></div>
-    <div class="absolute inset-0 bg-[linear-gradient(to_right,#ffffff10_1px,transparent_1px),linear-gradient(to_bottom,#ffffff10_1px,transparent_1px)] bg-[size:24px_24px]">
-    </div>
-    <div class="container relative z-10 mx-auto px-4">
-      <div class="grid grid-cols-2 gap-8 md:grid-cols-4">
-        <div
-          :for={
-            {stat, index} <-
-              Enum.with_index([
-                {format_count(@total_stats.generated),
-                 TempmailWeb.I18n.t(
-                   @locale,
-                   "home.specs.inboxesCreated",
-                   "Inboxes created so far"
-                 )},
-                {format_count(@total_stats.received),
-                 TempmailWeb.I18n.t(
-                   @locale,
-                   "home.specs.emailsDelivered",
-                   "Emails delivered so far"
-                 )},
-                {"10 min",
-                 TempmailWeb.I18n.t(@locale, "home.specs.defaultLifetime", "Default inbox lifetime")},
-                {"30 " <> TempmailWeb.I18n.t(@locale, "home.specs.days", "days"),
-                 TempmailWeb.I18n.t(
-                   @locale,
-                   "home.specs.maxLifetime",
-                   "Max lifetime with a free account"
-                 )}
-              ])
-          }
-          class="text-center text-white animate-fade-in-up"
-          style={"animation-delay: #{index * 0.1}s"}
+        <h1 id="tm-title"><.icon name="hero-envelope" class="h-[18px] w-[18px]" />
+          {TempmailWeb.I18n.t(@locale, "home.yourEmail", "Your temporary email")}</h1>
+        <button
+          id="copy-address"
+          phx-hook="Clipboard"
+          data-copy={temp_address(assigns)}
+          aria-label={TempmailWeb.I18n.t(@locale, "home.copyEmail", "Copy address") <> " " <> temp_address(assigns)}
+          class="tm-address"
+          dir="ltr"
         >
-          <div class="mb-2 text-4xl font-bold sm:text-5xl">{elem(stat, 0)}</div>
-          <div class="text-indigo-200">{elem(stat, 1)}</div>
-        </div>
-      </div>
-      <p class="mt-8 text-center text-sm text-indigo-200/80">
-        {TempmailWeb.I18n.t(
-          @locale,
-          "home.specs.note",
-          "Live counters from our own daily totals - no marketing math."
-        )}
-      </p>
-    </div>
-  </section>
-
-  <section id="features" class="relative bg-slate-50 py-24">
-    <div class="container mx-auto px-4">
-      <div class="mb-16 text-center">
-        <h2 class="mb-4 text-3xl font-bold sm:text-4xl">
-          <span class="gradient-text">
-            {TempmailWeb.I18n.t(@locale, "home.features.title", "Why Use TempMail?")}
-          </span>
-        </h2>
-        <p class="mx-auto max-w-2xl text-lg text-slate-500">
-          {TempmailWeb.I18n.t(
-            @locale,
-            "home.features.subtitle",
-            "Everything you need for secure, disposable email communication"
-          )}
-        </p>
-      </div>
-      <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-        <div
-          :for={
-            {feature, index} <-
-              Enum.with_index([
-                {"hero-shield-check",
-                 TempmailWeb.I18n.t(
-                   @locale,
-                   "home.features.privacy.title",
-                   "Protect Your Privacy"
-                 ),
-                 TempmailWeb.I18n.t(
-                   @locale,
-                   "home.features.privacy.description",
-                   "Keep your real email private. Use temporary emails for sign-ups and verifications."
-                 ), "from-blue-500 to-cyan-500"},
-                {"hero-trash",
-                 TempmailWeb.I18n.t(@locale, "home.features.noSpam.title", "Avoid Spam"),
-                 TempmailWeb.I18n.t(
-                   @locale,
-                   "home.features.noSpam.description",
-                   "Stop spam before it starts. Temporary emails disappear, taking spam with them."
-                 ), "from-rose-500 to-pink-500"},
-                {"hero-bolt",
-                 TempmailWeb.I18n.t(@locale, "home.features.instant.title", "Instant & Free"),
-                 TempmailWeb.I18n.t(
-                   @locale,
-                   "home.features.instant.description",
-                   "No registration needed. Get a working email address in seconds, completely free."
-                 ), "from-amber-500 to-orange-500"},
-                {"hero-lock-closed",
-                 TempmailWeb.I18n.t(@locale, "home.features.secure.title", "Private by Default"),
-                 TempmailWeb.I18n.t(
-                   @locale,
-                   "home.features.secure.description",
-                   "No name, no phone number, no account. Temporary inboxes live in memory and erase themselves on expiry."
-                 ), "from-emerald-500 to-teal-500"}
-              ])
-          }
-          class="group relative animate-fade-in-up"
-          style={"animation-delay: #{index * 0.1}s"}
-        >
-          <div class="absolute inset-0 rounded-3xl bg-gradient-to-r from-indigo-500 to-purple-500 opacity-0 blur-xl transition-all duration-500 group-hover:opacity-100">
-          </div>
-          <div class="relative h-full rounded-3xl p-8 glass card-hover">
-            <div class={"mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br #{elem(feature, 3)} shadow-lg"}>
-              <.icon name={elem(feature, 0)} class="h-7 w-7 text-white" />
-            </div>
-            <h3 class="mb-3 text-xl font-semibold transition-all group-hover:gradient-text">
-              {elem(feature, 1)}
-            </h3>
-            <p class="leading-relaxed text-slate-500">{elem(feature, 2)}</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="how-it-works" class="relative overflow-hidden py-24">
-    <div class="absolute right-0 top-1/2 h-96 w-96 translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-100 opacity-50 blur-3xl filter">
-    </div>
-    <div class="container relative z-10 mx-auto px-4">
-      <div class="mb-16 text-center">
-        <h2 class="mb-4 text-3xl font-bold sm:text-4xl">
-          {TempmailWeb.I18n.t(@locale, "home.howItWorks.title", "How It Works")}
-        </h2>
-        <p class="text-lg text-slate-500">
-          {TempmailWeb.I18n.t(
-            @locale,
-            "home.howItWorks.subtitle",
-            "Get started in seconds with three simple steps"
-          )}
-        </p>
-      </div>
-      <div class="mx-auto max-w-4xl">
-        <div class="grid gap-8 md:grid-cols-3">
-          <div
-            :for={
-              {item, index} <-
-                Enum.with_index([
-                  {"hero-envelope",
-                   TempmailWeb.I18n.t(
-                     @locale,
-                     "home.howItWorks.step1.title",
-                     "Get Instant Email"
-                   ),
-                   TempmailWeb.I18n.t(
-                     @locale,
-                     "home.howItWorks.step1.description",
-                     "A temporary email is generated automatically when you visit"
-                   )},
-                  {"hero-globe-alt",
-                   TempmailWeb.I18n.t(@locale, "home.howItWorks.step2.title", "Use It Anywhere"),
-                   TempmailWeb.I18n.t(
-                     @locale,
-                     "home.howItWorks.step2.description",
-                     "Copy and use it for sign-ups, verifications, or any service"
-                   )},
-                  {"hero-trash",
-                   TempmailWeb.I18n.t(@locale, "home.howItWorks.step3.title", "Expires on Its Own"),
-                   TempmailWeb.I18n.t(
-                     @locale,
-                     "home.howItWorks.step3.description",
-                     "Everything is deleted when the timer ends - after 10 minutes by default, or later if you extend it"
-                   )}
-                ])
-            }
-            class="relative animate-fade-in-up"
-            style={"animation-delay: #{index * 0.15}s"}
+          <.address_text address={temp_address(assigns)} />
+        </button>
+        <div class="tm-actions">
+          <button
+            id="copy-address-button"
+            phx-mounted={Phoenix.LiveView.JS.ignore_attributes("data-success")}
+            phx-hook="Clipboard"
+            data-copy={temp_address(assigns)}
+            aria-keyshortcuts="Alt+C"
           >
-            <div
-              :if={index < 2}
-              class="absolute left-1/2 top-10 hidden h-0.5 w-full bg-gradient-to-r from-indigo-500 to-purple-500 md:block"
-            >
-            </div>
-            <div class="relative rounded-3xl p-8 text-center glass card-hover">
-              <div class="relative mb-6 inline-flex">
-                <div class="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-indigo-500/30">
-                  <.icon name={elem(item, 0)} class="h-8 w-8 text-white" />
-                </div>
-                <div class="absolute -right-2 -top-2 flex h-8 w-8 items-center justify-center rounded-full border-2 border-indigo-500 bg-white font-bold text-indigo-500">
-                  {index + 1}
-                </div>
-              </div>
-              <h3 class="mb-3 text-xl font-semibold">{elem(item, 1)}</h3>
-              <p class="text-slate-500">{elem(item, 2)}</p>
-            </div>
-          </div>
+            <.icon name="hero-square-2-stack" class="h-5 w-5" />
+            <span>{TempmailWeb.I18n.t(@locale, "home.copyEmail", "Copy address")}</span>
+          </button>
+          <button data-dialog="new-address" aria-keyshortcuts="Alt+N">
+            <.icon name="hero-arrow-path" class="h-5 w-5" />
+            {TempmailWeb.I18n.t(@locale, "home.generateButton", "New address")}
+          </button>
+          <button id="show-qr" data-dialog="address-qr" aria-label="QR code" title="QR code">
+            <.icon name="hero-qr-code" class="h-5 w-5" />
+          </button>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="under-the-hood" class="relative py-24">
-    <div class="container mx-auto px-4">
-      <div class="mb-16 text-center">
-        <h2 class="mb-4 text-3xl font-bold sm:text-4xl">
-          {TempmailWeb.I18n.t(@locale, "home.tech.title", "How TempMail Central Actually Works")}
+        <div class={["tm-lifetime", @ttl <= 60 && "tm-urgent"]}>
+          <.icon name="hero-clock" class="h-[18px] w-[18px]" />
+          <span>{TempmailWeb.I18n.t(@locale, "home.timeRemaining", "Expires in")}</span>
+          <time datetime={"PT#{@ttl}S"}>{format_ttl(@ttl)}</time>
+          <button data-dialog="extend-address"><.icon name="hero-plus" class="h-4 w-4" />
+            {TempmailWeb.I18n.t(@locale, "home.extendTime", "Extend time")}</button>
+        </div>
+      </section>
+      <dialog
+        phx-mounted={JS.ignore_attributes("open")}
+        id="new-address"
+        class="tm-dialog"
+        aria-labelledby="new-heading"
+      >
+        <button
+          data-close
+          aria-label={TempmailWeb.I18n.t(@locale, "common.close", "Close")}
+          class="tm-close tm-tool"
+        >
+          <.icon name="hero-x-mark" />
+        </button>
+        <h2 id="new-heading">
+          {TempmailWeb.I18n.t(@locale, "inbox.generateNew", "New address")}
         </h2>
-        <p class="mx-auto max-w-2xl text-lg text-slate-500">
-          {TempmailWeb.I18n.t(
-            @locale,
-            "home.tech.subtitle",
-            "No black box: this is exactly what happens to an address and its mail, from creation to deletion."
-          )}
+        <p>
+          Switch back to your last five active addresses in this tab until you leave or reload the page.
         </p>
-      </div>
-      <div class="mx-auto grid max-w-6xl gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <div
+        <form phx-submit="generate" id="address-form">
+          <label for="domain">Email domain</label>
+          <select id="domain" name="domain">
+            <option value="">Random domain</option>
+            <option :for={domain <- @domains} value={domain.domain}>{domain.domain}</option>
+          </select>
+          <button type="submit" class="tm-btn-gradient">
+            {TempmailWeb.I18n.t(@locale, "home.generateButton", "New address")}
+          </button>
+        </form>
+      </dialog>
+      <dialog
+        phx-mounted={JS.ignore_attributes("open")}
+        id="address-qr"
+        class="tm-dialog"
+        aria-label="Email QR code"
+      >
+        <button
+          data-close
+          aria-label={TempmailWeb.I18n.t(@locale, "common.close", "Close")}
+          class="tm-close tm-tool"
+        >
+          <.icon name="hero-x-mark" />
+        </button>
+        <h2>Scan to copy the address</h2>
+        <div id="qr-image" phx-update="ignore"></div>
+        <b class="break-all">{temp_address(assigns)}</b>
+        <p>Share with care. Anyone who knows this address can access the inbox.</p>
+      </dialog>
+      <dialog
+        phx-mounted={JS.ignore_attributes("open")}
+        id="extend-address"
+        class="tm-dialog"
+        aria-labelledby="extend-heading"
+      >
+        <button
+          data-close
+          aria-label={TempmailWeb.I18n.t(@locale, "common.close", "Close")}
+          class="tm-close tm-tool"
+        >
+          <.icon name="hero-x-mark" />
+        </button>
+        <h2 id="extend-heading">
+          {TempmailWeb.I18n.t(@locale, "home.extendTime", "Extend time")}
+        </h2>
+        <p>Set the remaining time from now.</p>
+        <button
           :for={
-            {icon, title, description} <- [
-              {"hero-finger-print",
-               TempmailWeb.I18n.t(@locale, "home.tech.generation.title", "Address generation"),
-               TempmailWeb.I18n.t(
-                 @locale,
-                 "home.tech.generation.description",
-                 "Ten lowercase letters and digits from a cryptographically secure random source - about 3.6 quadrillion possible addresses. Operational prefixes like admin@ or support@ are never issued."
-               )},
-              {"hero-cpu-chip",
-               TempmailWeb.I18n.t(@locale, "home.tech.storage.title", "Storage & deletion"),
-               TempmailWeb.I18n.t(
-                 @locale,
-                 "home.tech.storage.description",
-                 "Temporary inboxes live in Redis, an in-memory store, with a countdown attached. When it hits zero the address and every message are evicted - no archives, no backups, no recovery."
-               )},
-              {"hero-bolt",
-               TempmailWeb.I18n.t(@locale, "home.tech.delivery.title", "Real-time delivery"),
-               TempmailWeb.I18n.t(
-                 @locale,
-                 "home.tech.delivery.description",
-                 "Our Postfix mail server accepts the message, a parser hands it to the app, and a WebSocket pushes it into your open tab - usually within a second or two of the sender hitting send."
-               )},
-              {"hero-paper-clip",
-               TempmailWeb.I18n.t(@locale, "home.tech.limits.title", "Attachments & limits"),
-               TempmailWeb.I18n.t(
-                 @locale,
-                 "home.tech.limits.description",
-                 "Attachments can be viewed and downloaded while the inbox is active. Each inbox keeps its most recent 100 messages, and addresses are receive-only - nothing can ever be sent from them."
-               )},
-              {"hero-document-magnifying-glass",
-               TempmailWeb.I18n.t(@locale, "home.tech.logging.title", "What we log"),
-               TempmailWeb.I18n.t(
-                 @locale,
-                 "home.tech.logging.description",
-                 "Daily totals (inboxes created, mail received), plus standard web server logs kept for 14 days. No analytics trackers, no visitor profiles, and personal data is never sold."
-               )},
-              {"hero-shield-check",
-               TempmailWeb.I18n.t(@locale, "home.tech.abuse.title", "Abuse prevention"),
-               TempmailWeb.I18n.t(
-                 @locale,
-                 "home.tech.abuse.description",
-                 "Per-IP rate limits, reserved service prefixes, and account bans keep misuse in check - and account sign-ups with throwaway addresses are refused, so registered users stay reachable."
-               )}
+            {key, label, seconds} <- [
+              {"hour", "1 hour", 3600},
+              {"day", "24 hours", 86400},
+              {"week", "7 days", 604_800},
+              {"unlimited", "30 days", 2_592_000}
             ]
           }
-          class="rounded-3xl p-8 glass card-hover"
+          :if={seconds <= 86400 || @current_user}
+          disabled={@ttl >= seconds}
+          class="tm-option"
+          phx-click="extend"
+          phx-value-duration={key}
+          data-close
         >
-          <div class="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg">
-            <.icon name={icon} class="h-6 w-6 text-white" />
-          </div>
-          <h3 class="mb-3 text-lg font-semibold">{title}</h3>
-          <p class="text-sm leading-relaxed text-slate-500">{description}</p>
-        </div>
-      </div>
-      <p class="mx-auto mt-10 max-w-2xl text-center text-sm text-slate-400">
-        {TempmailWeb.I18n.t(
-          @locale,
-          "home.tech.more",
-          "Want more depth? The blog covers the deletion mechanics, address entropy, and abuse handling in detail."
-        )}
-        <.link
-          navigate={if @locale == "en", do: ~p"/blog", else: "/#{@locale}/blog"}
-          class="font-medium text-indigo-600 hover:underline"
-        >
-          {TempmailWeb.I18n.t(@locale, "home.tech.moreLink", "Read the engineering posts")}
-        </.link>
-      </p>
-    </div>
-  </section>
-
-  <section class="bg-slate-50 py-24">
-    <div class="container mx-auto px-4">
-      <div class="grid items-center gap-16 lg:grid-cols-2">
-        <div>
-          <h2 class="mb-6 text-3xl font-bold sm:text-4xl">
-            {TempmailWeb.I18n.t(@locale, "home.useCases.title", "Perfect for")}
-            <span class="gradient-text">
-              {TempmailWeb.I18n.t(@locale, "home.useCases.titleHighlight", "Any Situation")}
-            </span>
-          </h2>
-          <p class="mb-8 text-lg text-slate-500">
-            {TempmailWeb.I18n.t(
-              @locale,
-              "home.useCases.subtitle",
-              "Whether you're signing up for a new service, testing your app, or just want to keep your real inbox clean, we've got you covered."
-            )}
+          {label} <.icon name="hero-arrow-right" class="h-4 w-4" />
+        </button>
+        <button phx-click="save" data-close class="tm-option">
+          {if @current_user, do: "Save as a permanent mailbox", else: "Sign in for up to 30 days"}
+          <.icon name="hero-bookmark" class="h-4 w-4" />
+        </button>
+      </dialog>
+    <% else %>
+      <section class="tm-ticket tm-pending">
+        <h1>{TempmailWeb.I18n.t(@locale, "home.preparing.title", "Your temporary inbox")}</h1>
+        <%= if @expired || @error do %>
+          <p :if={@expired}>
+            {TempmailWeb.I18n.t(@locale, "inbox.emailExpired", "This address has expired")}
           </p>
-          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div
-              :for={
-                {use_case, index} <-
-                  Enum.with_index([
-                    TempmailWeb.I18n.t(@locale, "home.useCases.case1", "Sign up for free trials"),
-                    TempmailWeb.I18n.t(@locale, "home.useCases.case2", "Avoid newsletter spam"),
-                    TempmailWeb.I18n.t(@locale, "home.useCases.case3", "Test your applications"),
-                    TempmailWeb.I18n.t(@locale, "home.useCases.case4", "Protect your real email"),
-                    TempmailWeb.I18n.t(@locale, "home.useCases.case5", "Online shopping"),
-                    TempmailWeb.I18n.t(@locale, "home.useCases.case6", "Social media signups")
-                  ])
-              }
-              class="flex items-center gap-3 animate-fade-in-up"
-              style={"animation-delay: #{index * 0.1}s"}
-            >
-              <div class="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-500">
-                <.icon name="hero-check" class="h-3.5 w-3.5 text-white" />
-              </div>
-              <span class="font-medium">{use_case}</span>
-            </div>
+          <div class="tm-actions">
+            <button phx-click="generate">
+              {TempmailWeb.I18n.t(@locale, "inbox.generateNew", "New address")}
+            </button>
           </div>
-        </div>
-        <div class="relative">
-          <div class="absolute inset-0 rotate-3 rounded-3xl bg-gradient-to-br from-indigo-500 to-purple-600 opacity-20">
+        <% else %>
+          <div class="tm-skeleton" aria-busy="true">
+            {TempmailWeb.I18n.t(@locale, "common.loading", "Loading...")}
           </div>
-          <div class="relative rounded-3xl p-8 glass">
-            <div class="mb-6 flex items-center gap-4">
-              <div class="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-purple-600">
-                <.icon name="hero-scale" class="h-6 w-6 text-white" />
-              </div>
-              <div>
-                <div class="font-semibold">
-                  {TempmailWeb.I18n.t(
-                    @locale,
-                    "home.compare.title",
-                    "Temporary vs. permanent inbox"
-                  )}
-                </div>
-                <div class="text-sm text-slate-500">
-                  {TempmailWeb.I18n.t(
-                    @locale,
-                    "home.compare.subtitle",
-                    "Both are free - pick per situation"
-                  )}
-                </div>
-              </div>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full border-collapse text-left text-sm">
-                <thead>
-                  <tr class="border-b border-slate-200 text-slate-900">
-                    <th class="py-2.5 pr-3 font-semibold"></th>
-                    <th class="py-2.5 pr-3 font-semibold">
-                      {TempmailWeb.I18n.t(@locale, "home.compare.temp", "Temporary")}
-                    </th>
-                    <th class="py-2.5 font-semibold">
-                      {TempmailWeb.I18n.t(@locale, "home.compare.permanent", "Permanent")}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody class="text-slate-600">
-                  <tr class="border-b border-slate-100">
-                    <td class="py-2.5 pr-3 font-medium text-slate-900">
-                      {TempmailWeb.I18n.t(@locale, "home.compare.lifetime", "Lifetime")}
-                    </td>
-                    <td class="py-2.5 pr-3">
-                      {TempmailWeb.I18n.t(
-                        @locale,
-                        "home.compare.lifetimeTemp",
-                        "10 min default, up to 30 days"
-                      )}
-                    </td>
-                    <td class="py-2.5">
-                      {TempmailWeb.I18n.t(
-                        @locale,
-                        "home.compare.lifetimePerm",
-                        "Until you delete it"
-                      )}
-                    </td>
-                  </tr>
-                  <tr class="border-b border-slate-100">
-                    <td class="py-2.5 pr-3 font-medium text-slate-900">
-                      {TempmailWeb.I18n.t(@locale, "home.compare.access", "Who can open it")}
-                    </td>
-                    <td class="py-2.5 pr-3">
-                      {TempmailWeb.I18n.t(
-                        @locale,
-                        "home.compare.accessTemp",
-                        "Anyone who knows the address"
-                      )}
-                    </td>
-                    <td class="py-2.5">
-                      {TempmailWeb.I18n.t(
-                        @locale,
-                        "home.compare.accessPerm",
-                        "Only your account"
-                      )}
-                    </td>
-                  </tr>
-                  <tr class="border-b border-slate-100">
-                    <td class="py-2.5 pr-3 font-medium text-slate-900">
-                      {TempmailWeb.I18n.t(@locale, "home.compare.storage", "Stored in")}
-                    </td>
-                    <td class="py-2.5 pr-3">
-                      {TempmailWeb.I18n.t(
-                        @locale,
-                        "home.compare.storageTemp",
-                        "Memory only, gone at expiry"
-                      )}
-                    </td>
-                    <td class="py-2.5">
-                      {TempmailWeb.I18n.t(
-                        @locale,
-                        "home.compare.storagePerm",
-                        "Database, until deleted"
-                      )}
-                    </td>
-                  </tr>
-                  <tr class="border-b border-slate-100">
-                    <td class="py-2.5 pr-3 font-medium text-slate-900">
-                      {TempmailWeb.I18n.t(@locale, "home.compare.account", "Account needed")}
-                    </td>
-                    <td class="py-2.5 pr-3">
-                      {TempmailWeb.I18n.t(@locale, "home.compare.accountTemp", "No")}
-                    </td>
-                    <td class="py-2.5">
-                      {TempmailWeb.I18n.t(@locale, "home.compare.accountPerm", "Yes - free")}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td class="py-2.5 pr-3 font-medium text-slate-900">
-                      {TempmailWeb.I18n.t(@locale, "home.compare.bestFor", "Best for")}
-                    </td>
-                    <td class="py-2.5 pr-3">
-                      {TempmailWeb.I18n.t(
-                        @locale,
-                        "home.compare.bestForTemp",
-                        "One-off signups & downloads"
-                      )}
-                    </td>
-                    <td class="py-2.5">
-                      {TempmailWeb.I18n.t(
-                        @locale,
-                        "home.compare.bestForPerm",
-                        "Newsletters & ongoing senders"
-                      )}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
+        <% end %>
+      </section>
+    <% end %>
+    <div :if={@recent != []} class="tm-recent">
+      <label for="recent-address">
+        <.icon name="hero-inbox-stack" class="h-5 w-5" /> Switch inbox
+      </label>
+      <form phx-change="switch" id="switch-address">
+        <select id="recent-address" name="address">
+          <option value="" selected disabled>{temp_address(assigns) || "Select an inbox"}</option>
+          <option :for={item <- @recent} value={item.address}>{item.address}</option>
+        </select>
+      </form>
     </div>
-  </section>
-
-  <section id="faq" class="relative py-24">
-    <div class="container mx-auto px-4">
-      <div class="mb-16 text-center">
-        <div class="mb-6 inline-flex items-center gap-2 rounded-full bg-indigo-100 px-4 py-2 text-sm font-medium text-indigo-700">
-          <.icon name="hero-question-mark-circle" class="h-4 w-4" />
-          <span>
-            {TempmailWeb.I18n.t(@locale, "home.faq.badge", "Frequently Asked Questions")}
-          </span>
+    <section :if={@temp_email} class="tm-inbox" aria-labelledby="inbox-heading">
+      <div class="tm-inbox-bar">
+        <h2 id="inbox-heading">{TempmailWeb.I18n.t(@locale, "inbox.title", "Inbox")}</h2>
+        <% unread = Enum.count(@emails, &(&1["read"] != true)) %>
+        <span :if={unread > 0} class="tm-unread" aria-live="polite">
+          {unread}
+          <span class="sr-only">{TempmailWeb.I18n.t(@locale, "inbox.unread", "Unread")}</span>
+        </span>
+        <div class="tm-connection" role="status">
+          <span class="tm-online">Live</span>
+          <span class="tm-offline">Connecting…</span>
         </div>
-        <h2 class="mb-4 text-3xl font-bold sm:text-4xl">
-          {TempmailWeb.I18n.t(@locale, "home.faq.title", "Everything About")}
-          <span class="gradient-text">
-            {TempmailWeb.I18n.t(@locale, "home.faq.titleHighlight", "Temp Mail")}
-          </span>
-        </h2>
-        <p class="mx-auto max-w-2xl text-lg text-slate-500">
-          {TempmailWeb.I18n.t(
-            @locale,
-            "home.faq.subtitle",
-            "How disposable email works here - and exactly what happens to your data."
-          )}
-        </p>
-      </div>
-      <div class="mx-auto max-w-3xl space-y-4">
-        <details
-          :for={
-            {faq, index} <-
-              Enum.with_index([
-                {TempmailWeb.I18n.t(
-                   @locale,
-                   "home.faq.question1",
-                   "What is a temporary email or temp mail?"
-                 ),
-                 TempmailWeb.I18n.t(
-                   @locale,
-                   "home.faq.answer1",
-                   "A temporary email is a self-destructing email address that helps protect your real email from spam, phishing, and unwanted marketing."
-                 )},
-                {TempmailWeb.I18n.t(
-                   @locale,
-                   "home.faq.question2",
-                   "How does disposable email work?"
-                 ),
-                 TempmailWeb.I18n.t(
-                   @locale,
-                   "home.faq.answer2",
-                   "You receive a random email address instantly. Any emails sent to it appear in your temporary inbox, then expire automatically."
-                 )},
-                {TempmailWeb.I18n.t(@locale, "home.faq.question3", "Is temp mail safe to use?"),
-                 TempmailWeb.I18n.t(
-                   @locale,
-                   "home.faq.answer3",
-                   "Yes for non-sensitive purposes like signups, downloads, and testing. Do not use it for banking or critical accounts."
-                 )},
-                {TempmailWeb.I18n.t(
-                   @locale,
-                   "home.faq.question4",
-                   "How long does a temporary email last?"
-                 ),
-                 TempmailWeb.I18n.t(
-                   @locale,
-                   "home.faq.answer4",
-                   "By default an inbox lasts 10 minutes. Anyone can extend it to 1 hour or 24 hours; with a free account you can extend up to 30 days or save the address as a permanent mailbox that is kept until you delete it."
-                 )},
-                {TempmailWeb.I18n.t(
-                   @locale,
-                   "home.faq.question6",
-                   "Do I need to register to use temp mail?"
-                 ),
-                 TempmailWeb.I18n.t(
-                   @locale,
-                   "home.faq.answer6",
-                   "No registration is required. Visit the website and generate an address immediately."
-                 )},
-                {TempmailWeb.I18n.t(
-                   @locale,
-                   "home.faq.question7",
-                   "Can I receive attachments?"
-                 ),
-                 TempmailWeb.I18n.t(
-                   @locale,
-                   "home.faq.answer7",
-                   "Yes. Attachments can be viewed and downloaded while the inbox is active. Each inbox keeps its most recent 100 messages."
-                 )},
-                {TempmailWeb.I18n.t(
-                   @locale,
-                   "home.faq.question9",
-                   "Who can read a temporary inbox?"
-                 ),
-                 TempmailWeb.I18n.t(
-                   @locale,
-                   "home.faq.answer9",
-                   "While it is active, anyone who knows the exact address can open it - there is no password. Protection comes from the address being one of 3.6 quadrillion combinations and from its short lifetime. Never send sensitive information to a temporary address; permanent mailboxes are private to your account."
-                 )},
-                {TempmailWeb.I18n.t(
-                   @locale,
-                   "home.faq.question10",
-                   "What data does TempMail Central keep?"
-                 ),
-                 TempmailWeb.I18n.t(
-                   @locale,
-                   "home.faq.answer10",
-                   "Temporary mail lives in memory and is erased at expiry. Beyond that: daily aggregate counters, 14-day web server logs, and account data if you register. No visitor profiles, no analytics trackers, no selling data - the details are in our Privacy Policy."
-                 )}
-              ])
-          }
-          class="group overflow-hidden rounded-2xl glass animate-fade-in-up"
-          style={"animation-delay: #{index * 0.05}s"}
+        <button
+          id="tm-shortcuts"
+          class="tm-tool"
+          data-dialog="shortcut-dialog"
+          aria-label="Keyboard shortcuts"
+          title="Keyboard shortcuts"
         >
-          <summary class="flex cursor-pointer list-none items-center justify-between p-6 transition-colors hover:bg-slate-50">
-            <h3 class="pr-4 text-left text-lg font-semibold">{elem(faq, 0)}</h3>
-            <.icon
-              name="hero-chevron-down"
-              class="h-5 w-5 flex-shrink-0 text-slate-500 transition-transform group-open:rotate-180"
-            />
-          </summary>
-          <div class="px-6 pb-6">
-            <p class="leading-relaxed text-slate-500">{elem(faq, 1)}</p>
-          </div>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <section class="relative bg-slate-50 py-24">
-    <div class="container mx-auto px-4">
-      <div class="mb-16 text-center">
-        <h2 class="mb-4 text-3xl font-bold sm:text-4xl">
-          {TempmailWeb.I18n.t(@locale, "home.whyChoose.title", "Why Choose")}
-          <span class="gradient-text">
-            {TempmailWeb.I18n.t(@locale, "home.whyChoose.titleHighlight", "TempMail Central")}
-          </span>?
-        </h2>
-        <p class="mx-auto max-w-2xl text-lg text-slate-500">
-          {TempmailWeb.I18n.t(
-            @locale,
-            "home.whyChoose.subtitle",
-            "A free, ad-supported service that is honest about how it works and what it keeps."
-          )}
-        </p>
-      </div>
-      <div class="mx-auto grid max-w-5xl gap-8 md:grid-cols-3">
-        <div
-          :for={
-            {item, index} <-
-              Enum.with_index([
-                {"hero-sparkles",
-                 TempmailWeb.I18n.t(
-                   @locale,
-                   "home.whyChoose.instantFree.title",
-                   "Instant & Free"
-                 ),
-                 TempmailWeb.I18n.t(
-                   @locale,
-                   "home.whyChoose.instantFree.description",
-                   "No registration, no credit card, no strings attached. Get your disposable email in seconds, completely free forever."
-                 ), "from-amber-500 to-orange-500"},
-                {"hero-shield-check",
-                 TempmailWeb.I18n.t(
-                   @locale,
-                   "home.whyChoose.privacyFirst.title",
-                   "Privacy First"
-                 ),
-                 TempmailWeb.I18n.t(
-                   @locale,
-                   "home.whyChoose.privacyFirst.description",
-                   "Temporary inboxes live in memory and erase themselves at expiry. We keep no visitor profiles, run no analytics trackers, and never sell personal data - what we do log is spelled out in our Privacy Policy."
-                 ), "from-emerald-500 to-teal-500"},
-                {"hero-globe-alt",
-                 TempmailWeb.I18n.t(
-                   @locale,
-                   "home.whyChoose.multiLanguage.title",
-                   "20+ Languages"
-                 ),
-                 TempmailWeb.I18n.t(
-                   @locale,
-                   "home.whyChoose.multiLanguage.description",
-                   "Available in over 20 languages including English, Spanish, French, German, Chinese, Japanese, and more."
-                 ), "from-blue-500 to-indigo-500"}
-              ])
-          }
-          class="rounded-3xl p-8 text-center glass card-hover animate-fade-in-up"
-          style={"animation-delay: #{index * 0.1}s"}
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <rect x="2" y="5" width="20" height="14" rx="3" />
+            <path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M9 15h6" />
+          </svg>
+        </button>
+        <button
+          id="mail-alerts"
+          class="tm-tool"
+          aria-label="Email notifications"
+          title="Email notifications"
+          aria-pressed="false"
         >
-          <div class={"mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br #{elem(item, 3)} shadow-lg"}>
-            <.icon name={elem(item, 0)} class="h-8 w-8 text-white" />
-          </div>
-          <h3 class="mb-3 text-xl font-semibold">{elem(item, 1)}</h3>
-          <p class="text-slate-500">{elem(item, 2)}</p>
-        </div>
+          <.icon name="hero-bell" class="h-5 w-5" />
+        </button>
+        <button
+          id="tm-refresh"
+          class="tm-tool"
+          phx-click="refresh"
+          aria-keyshortcuts="Alt+R"
+          aria-label={TempmailWeb.I18n.t(@locale, "home.refreshInbox", "Refresh inbox")}
+          title={TempmailWeb.I18n.t(@locale, "home.refreshInbox", "Refresh inbox")}
+        >
+          <.icon name="hero-arrow-path" class="h-5 w-5" />
+        </button>
       </div>
-    </div>
-  </section>
-
-  <section class="relative py-16">
-    <div class="container mx-auto px-4">
-      <div class="prose mx-auto max-w-4xl">
-        <h2 class="mb-6 text-center text-2xl font-bold">
-          {TempmailWeb.I18n.t(
-            @locale,
-            "home.seoContent.title",
-            "About Temp Mail - Disposable Temporary Email"
-          )}
-        </h2>
-        <div class="grid gap-8 text-sm text-slate-500 md:grid-cols-2">
-          <div>
-            <h3 class="mb-3 text-lg font-semibold text-slate-950">
-              {TempmailWeb.I18n.t(
-                @locale,
-                "home.seoContent.whatIsTitle",
-                "What is Temporary Email?"
-              )}
-            </h3>
-            <p class="mb-4">
-              {TempmailWeb.I18n.t(
-                @locale,
-                "home.seoContent.whatIsContent",
-                "Temporary email, also known as temp mail, disposable email, throwaway email, or 10-minute mail, is a service that provides you with a short-lived email address."
-              )}
-            </p>
-            <p>
-              {TempmailWeb.I18n.t(
-                @locale,
-                "home.seoContent.whatIsContent2",
-                "TempMail Central generates random email addresses that you can use for website registrations, newsletter signups, online shopping, or any situation where you need an email but don't want to share your real address."
-              )}
-            </p>
-          </div>
-          <div>
-            <h3 class="mb-3 text-lg font-semibold text-slate-950">
-              {TempmailWeb.I18n.t(
-                @locale,
-                "home.seoContent.benefitsTitle",
-                "Benefits of Disposable Email"
-              )}
-            </h3>
-            <ul class="space-y-2">
-              <li>
-                <strong>
-                  {TempmailWeb.I18n.t(@locale, "home.seoContent.benefit1", "Spam Protection:")}
-                </strong>
-                {TempmailWeb.I18n.t(
-                  @locale,
-                  "home.seoContent.benefit1Desc",
-                  "Keep your real inbox clean by using temp mail for signups"
-                )}
-              </li>
-              <li>
-                <strong>
-                  {TempmailWeb.I18n.t(@locale, "home.seoContent.benefit2", "Privacy:")}
-                </strong>
-                {TempmailWeb.I18n.t(
-                  @locale,
-                  "home.seoContent.benefit2Desc",
-                  "Protect your identity when accessing online services"
-                )}
-              </li>
-              <li>
-                <strong>
-                  {TempmailWeb.I18n.t(@locale, "home.seoContent.benefit3", "Security:")}
-                </strong>
-                {TempmailWeb.I18n.t(
-                  @locale,
-                  "home.seoContent.benefit3Desc",
-                  "Reduce exposure to phishing and data breaches"
-                )}
-              </li>
-              <li>
-                <strong>
-                  {TempmailWeb.I18n.t(@locale, "home.seoContent.benefit4", "Convenience:")}
-                </strong>
-                {TempmailWeb.I18n.t(
-                  @locale,
-                  "home.seoContent.benefit4Desc",
-                  "No registration needed - get an email instantly"
-                )}
-              </li>
-              <li>
-                <strong>
-                  {TempmailWeb.I18n.t(@locale, "home.seoContent.benefit5", "Free Forever:")}
-                </strong>
-                {TempmailWeb.I18n.t(
-                  @locale,
-                  "home.seoContent.benefit5Desc",
-                  "Our basic service is completely free with no hidden costs"
-                )}
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="relative overflow-hidden py-24">
-    <div class="absolute inset-0 bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600">
-    </div>
-    <div class="absolute inset-0 bg-[linear-gradient(to_right,#ffffff10_1px,transparent_1px),linear-gradient(to_bottom,#ffffff10_1px,transparent_1px)] bg-[size:24px_24px]">
-    </div>
-    <div class="container relative z-10 mx-auto px-4 text-center">
-      <h2 class="mb-6 text-3xl font-bold text-white sm:text-4xl md:text-5xl">
-        {TempmailWeb.I18n.t(@locale, "home.cta.title", "Ready to protect your privacy?")}
-      </h2>
-      <p class="mx-auto mb-8 max-w-2xl text-xl text-indigo-100">
-        {TempmailWeb.I18n.t(
-          @locale,
-          "home.cta.subtitle",
-          "Get your free temporary email address now. No registration, no hassle, just privacy."
-        )}
-      </p>
-      <a
-        href="#top"
-        class="inline-flex items-center gap-2 rounded-2xl bg-white px-8 py-4 font-semibold text-indigo-600 shadow-2xl transition-all hover:scale-105 hover:bg-indigo-50"
+      <dialog
+        id="shortcut-dialog"
+        class="tm-dialog"
+        aria-label="Keyboard shortcuts"
+        phx-mounted={JS.ignore_attributes("open")}
       >
-        {TempmailWeb.I18n.t(@locale, "home.cta.button", "Get Started Free")}
-        <.icon name="hero-arrow-right" class="h-5 w-5" />
-      </a>
-    </div>
-  </section>
+        <button
+          data-close
+          aria-label={TempmailWeb.I18n.t(@locale, "common.close")}
+          class="tm-close tm-tool"
+        >
+          <.icon name="hero-x-mark" />
+        </button>
+        <h2>Keyboard shortcuts</h2>
+        <dl>
+          <div
+            :for={
+              {key, action} <- [
+                {"C", "copyEmail"},
+                {"N", "generateButton"},
+                {"R", "refreshInbox"}
+              ]
+            }
+            class="tm-option"
+          >
+            <dt>{TempmailWeb.I18n.t(@locale, "home." <> action)}</dt>
+            <dd><kbd>Alt</kbd> <kbd>{key}</kbd></dd>
+          </div>
+          <div class="tm-option">
+            <dt>{TempmailWeb.I18n.t(@locale, "common.back")}</dt>
+            <dd><kbd>Esc</kbd></dd>
+          </div>
+        </dl>
+      </dialog>
+      <div class="tm-tray">
+        <%= cond do %>
+          <% @selected_email -> %>
+            <article class="tm-reader" id="tm-reader">
+              <div class="flex items-center justify-between">
+                <button
+                  phx-click="back"
+                  aria-label={TempmailWeb.I18n.t(@locale, "common.back", "Back")}
+                >
+                  <.icon name="hero-arrow-left" class="h-4 w-4" />{TempmailWeb.I18n.t(
+                    @locale,
+                    "common.back",
+                    "Back"
+                  )}
+                </button>
+                <button
+                  phx-click="delete"
+                  phx-value-id={@selected_email["id"]}
+                  class="text-red-600"
+                >
+                  <.icon name="hero-trash" class="h-4 w-4" />{TempmailWeb.I18n.t(
+                    @locale,
+                    "common.delete",
+                    "Delete"
+                  )}
+                </button>
+              </div>
+              <h3>
+                {@selected_email["subject"] || TempmailWeb.I18n.t(@locale, "inbox.noSubject")}
+              </h3>
+              <div class="tm-sender">
+                <.sender_logo from={@selected_email["from"]} />
+                <div>
+                  <strong :if={presence(@selected_email["fromName"])}>
+                    {@selected_email["fromName"]}
+                  </strong>
+                  <p>{@selected_email["from"]}</p>
+                  <p>
+                    <.received
+                      id={@selected_email["id"]}
+                      value={@selected_email["receivedAt"] || @selected_email["received_at"]}
+                      locale={@locale}
+                    />
+                  </p>
+                </div>
+              </div>
+              <p :if={length(@selected_email["attachments"] || []) > 0}>
+                <.icon name="hero-paper-clip" class="h-4 w-4" /> {length(
+                  @selected_email["attachments"]
+                )} {TempmailWeb.I18n.t(@locale, "inbox.attachments", "Attachments")}
+              </p>
+              <.message_body
+                email={@selected_email}
+                locale={@locale}
+                remote_images={@remote_images}
+              />
+            </article>
+          <% @emails == [] -> %>
+            <div class="tm-empty">
+              <img src={~p"/images/waiting.svg"} alt="" width="156" height="106" />
+              <h3>{TempmailWeb.I18n.t(@locale, "home.noEmails", "No emails yet")}</h3>
+              <p>
+                {TempmailWeb.I18n.t(
+                  @locale,
+                  "inbox.emptyDescription",
+                  "Incoming messages appear here automatically."
+                )}
+              </p>
+            </div>
+          <% true -> %>
+            <.inbox_row :for={email <- @emails} email={email} locale={@locale} />
+        <% end %>
+      </div>
+      <div class="tm-note">
+        <.icon name="hero-shield-check" class="h-4 w-4 shrink-0" />
+        {if @ttl <= 60,
+          do: "This inbox expires in less than a minute.",
+          else: TempmailWeb.I18n.t(@locale, "home.quickStats.endToEnd", "Erased on expiry")}
+        <a href="#how-it-works">
+          {TempmailWeb.I18n.t(@locale, "home.howItWorks.title", "How it works")}
+          <.icon name="hero-arrow-down" class="h-3.5 w-3.5" />
+        </a>
+      </div>
+    </section>
+  </div>
+  <.guide locale={@locale} total_stats={@total_stats} />
 </div>

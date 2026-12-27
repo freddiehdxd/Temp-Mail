@@ -1,7 +1,9 @@
 defmodule TempmailWeb.HomeLive do
   use TempmailWeb, :live_view
 
-  import TempmailWeb.EmailHelpers
+  import TempmailWeb.InboxComponents
+  import TempmailWeb.EmailHelpers, only: [presence: 1]
+  import TempmailWeb.HomeGuide
 
   alias Tempmail.Mail
 
@@ -19,7 +21,9 @@ defmodule TempmailWeb.HomeLive do
       |> assign(:selected_email, nil)
       |> assign(:ttl, 0)
       |> assign(:domains, Mail.list_active_domains())
-      |> assign(:copied, false)
+      |> assign(:remote_images, false)
+      |> assign(:expired, false)
+      |> assign(:recent, [])
       |> assign(:error, nil)
       |> assign(:tick_ref, nil)
       |> assign(:seo_page, :home)
@@ -73,54 +77,55 @@ defmodule TempmailWeb.HomeLive do
       |> assign(:og_locale, og_locale(locale))
       |> assign(:hreflang, build_hreflang(""))
 
-    # On the initial HTTP render create the address right away so it is visible
-    # before any JS runs. The client hook hands it back on the connected mount
-    # (unless localStorage already holds a live address), so it is not wasted.
-    socket = if connected?(socket), do: socket, else: generate_temp_email(socket)
+    # A reconnect doesn't remount client hooks. Restore on every LiveView join.
+    socket =
+      if connected?(socket) do
+        params = get_connect_params(socket)
+        stored = params["stored_address"]
+        rendered = params["rendered_address"]
+
+        # On reconnect, prefer the address shown in this tab over another tab's.
+        addresses =
+          if params["_mounts"] in [nil, 0], do: [stored, rendered], else: [rendered, stored]
+
+        restore_or_generate(socket, addresses)
+      else
+        generate_temp_email(socket)
+      end
 
     {:ok, socket}
   end
 
   @impl true
-  def handle_event("restore_or_generate", %{"address" => address}, socket)
-      when is_binary(address) and address != "" do
-    case Mail.get_temp_email(address) do
-      {:ok, temp_email} ->
-        Phoenix.PubSub.subscribe(Tempmail.PubSub, Mail.inbox_topic(address))
-        {:ok, emails} = Mail.get_inbox(address)
+  def handle_event("generate", params, socket) do
+    domain = Map.get(params, "domain", "")
 
-        if ref = socket.assigns[:tick_ref], do: Process.cancel_timer(ref)
-        ttl = temp_email["ttl"] || 0
-        tick_ref = if ttl > 0, do: Process.send_after(self(), :tick, 1_000)
-
-        {:noreply,
-         socket
-         |> assign(:temp_email, temp_email)
-         |> assign(:emails, emails)
-         |> assign(:selected_email, nil)
-         |> assign(:ttl, ttl)
-         |> assign(:error, nil)
-         |> assign(:tick_ref, tick_ref)}
-
-      _ ->
-        {:noreply, generate_temp_email(socket)}
+    if domain == "" or Enum.any?(socket.assigns.domains, &(&1.domain == domain)) do
+      {:noreply, generate_temp_email(socket, domain)}
+    else
+      {:noreply, assign(socket, :error, "Choose an available domain.")}
     end
   end
 
-  def handle_event("restore_or_generate", _params, socket) do
-    {:noreply, generate_temp_email(socket)}
+  def handle_event("switch", %{"address" => address}, socket) do
+    with true <- Enum.any?(socket.assigns.recent, &(&1.address == address)),
+         {:ok, socket} <- restore(socket, address) do
+      {:noreply, socket}
+    else
+      _ -> {:noreply, assign(socket, :error, "That inbox is no longer available.")}
+    end
   end
 
-  def handle_event("generate", params, socket) do
-    {:noreply, generate_temp_email(socket, Map.get(params, "domain", ""))}
+  def handle_event("load_images", _, socket) do
+    {:noreply, assign(socket, :remote_images, true)}
   end
 
   def handle_event("refresh", _params, socket) do
     with address when is_binary(address) <- temp_address(socket),
          {:ok, emails} <- Mail.get_inbox(address) do
-      {:noreply, assign(socket, :emails, emails)}
+      {:noreply, assign(socket, emails: emails, error: nil)}
     else
-      _ -> {:noreply, socket}
+      _ -> {:noreply, assign(socket, :error, "Could not refresh this inbox.")}
     end
   end
 
@@ -131,6 +136,7 @@ defmodule TempmailWeb.HomeLive do
       {:noreply,
        socket
        |> assign(:temp_email, temp_email)
+       |> assign(:error, nil)
        |> assign(:ttl, temp_email["ttl"] || temp_email[:ttl])}
     else
       _ -> {:noreply, assign(socket, :error, "Failed to extend this address.")}
@@ -162,7 +168,8 @@ defmodule TempmailWeb.HomeLive do
       Mail.mark_temp_email_read(temp_address(socket), id)
     end
 
-    {:noreply, assign(socket, :selected_email, email && Map.put(email, "read", true))}
+    {:noreply,
+     assign(socket, selected_email: email && Map.put(email, "read", true), remote_images: false)}
   end
 
   def handle_event("back", _params, socket), do: {:noreply, assign(socket, :selected_email, nil)}
@@ -178,52 +185,152 @@ defmodule TempmailWeb.HomeLive do
   end
 
   @impl true
-  def handle_info(:tick, %{assigns: %{ttl: ttl}} = socket) when ttl > 1 do
-    tick_ref = Process.send_after(self(), :tick, 1_000)
-    {:noreply, socket |> assign(:ttl, ttl - 1) |> assign(:tick_ref, tick_ref)}
+  def handle_info({:tick, address}, socket) do
+    now = System.system_time(:millisecond)
+    socket = update(socket, :recent, &Enum.filter(&1, fn item -> item.expires > now end))
+
+    cond do
+      address != temp_address(socket) ->
+        {:noreply, socket}
+
+      socket.assigns.ttl > 1 ->
+        {:noreply, assign(socket, ttl: socket.assigns.ttl - 1, tick_ref: tick(address))}
+
+      true ->
+        # Check for an extension in another tab before replacing this inbox.
+        {:noreply, restore_or_generate(clear_inbox(socket), [address])}
+    end
   end
 
-  def handle_info(:tick, socket) do
-    {:noreply,
-     socket
-     |> assign(:ttl, 0)
-     |> assign(:temp_email, nil)
-     |> assign(:emails, [])
-     |> assign(:selected_email, nil)}
+  def handle_info({:temp_email_promoted, address}, socket) do
+    if address == temp_address(socket) do
+      {:noreply, generate_temp_email(clear_inbox(socket))}
+    else
+      {:noreply, socket}
+    end
   end
 
   def handle_info({:inbox_email, message}, socket) do
-    {:noreply, assign(socket, :emails, [message | socket.assigns.emails])}
+    if message["to"] == temp_address(socket) and socket.assigns.temp_email do
+      {:noreply,
+       socket
+       |> update(:emails, &Enum.take(Enum.uniq_by([message | &1], fn m -> m["id"] end), 100))
+       |> push_event("mail_received", %{id: message["id"]})}
+    else
+      {:noreply, socket}
+    end
   end
 
   def handle_info({:inbox_updated, messages}, socket) do
-    {:noreply, assign(socket, :emails, messages)}
+    # A queued notification from a previous subscription must not clear the new inbox.
+    case messages do
+      [] ->
+        handle_event("refresh", %{}, socket)
+
+      [first | _] ->
+        if first["to"] == temp_address(socket),
+          do: {:noreply, assign(socket, :emails, messages)},
+          else: {:noreply, socket}
+    end
+  end
+
+  defp tick(address), do: Process.send_after(self(), {:tick, address}, 1000)
+
+  defp unsubscribe(socket) do
+    if address = temp_address(socket),
+      do: Phoenix.PubSub.unsubscribe(Tempmail.PubSub, Mail.inbox_topic(address))
+
+    if ref = socket.assigns.tick_ref, do: Process.cancel_timer(ref)
+  end
+
+  defp clear_inbox(socket) do
+    unsubscribe(socket)
+
+    assign(socket,
+      ttl: 0,
+      temp_email: nil,
+      expired: true,
+      emails: [],
+      selected_email: nil,
+      tick_ref: nil
+    )
+  end
+
+  defp restore_or_generate(socket, []), do: generate_temp_email(socket)
+
+  defp restore_or_generate(socket, [address | rest]) do
+    case restore(socket, address) do
+      {:ok, updated} -> updated
+      _ -> restore_or_generate(socket, rest)
+    end
+  end
+
+  defp restore(socket, address) when is_binary(address) and address != "" do
+    case Mail.get_temp_email(address) do
+      {:ok, %{"ttl" => ttl} = email} when ttl > 0 -> activate(socket, email)
+      _ -> :error
+    end
+  end
+
+  defp restore(_socket, _address), do: :error
+
+  defp activate(socket, email) do
+    address = email[:address] || email["address"]
+    ttl = email[:ttl] || email["ttl"]
+    previous = temp_address(socket)
+
+    recent =
+      if previous && previous != address do
+        [
+          %{
+            address: previous,
+            expires: System.system_time(:millisecond) + socket.assigns.ttl * 1000
+          }
+          | socket.assigns.recent
+        ]
+      else
+        socket.assigns.recent
+      end
+
+    if connected?(socket) and address != previous,
+      do: Phoenix.PubSub.subscribe(Tempmail.PubSub, Mail.inbox_topic(address))
+
+    case Mail.get_inbox(address) do
+      {:ok, emails} ->
+        if previous == address do
+          if ref = socket.assigns.tick_ref, do: Process.cancel_timer(ref)
+        else
+          unsubscribe(socket)
+        end
+
+        {:ok,
+         socket
+         |> assign(
+           temp_email: email,
+           emails: emails,
+           selected_email: nil,
+           error: nil,
+           expired: false,
+           ttl: ttl,
+           tick_ref: if(connected?(socket), do: tick(address)),
+           recent: recent |> Enum.reject(&(&1.address == address)) |> Enum.take(5)
+         )
+         |> push_event("tempmail_created", %{address: address})}
+
+      _ ->
+        if address != previous,
+          do: Phoenix.PubSub.unsubscribe(Tempmail.PubSub, Mail.inbox_topic(address))
+
+        :error
+    end
   end
 
   defp generate_temp_email(socket, domain \\ "") do
-    case Mail.create_temp_email(%{"domain" => domain}) do
-      {:ok, temp_email} ->
-        if connected?(socket),
-          do: Phoenix.PubSub.subscribe(Tempmail.PubSub, Mail.inbox_topic(temp_email.address))
-
-        if ref = socket.assigns[:tick_ref], do: Process.cancel_timer(ref)
-        tick_ref = if connected?(socket), do: Process.send_after(self(), :tick, 1_000)
-
-        socket
-        |> push_event("tempmail_created", %{address: temp_email.address})
-        |> assign(:temp_email, temp_email)
-        |> assign(:emails, [])
-        |> assign(:selected_email, nil)
-        |> assign(:ttl, temp_email.ttl)
-        |> assign(:error, nil)
-        |> assign(:tick_ref, tick_ref)
-
-      _ ->
-        assign(
-          socket,
-          :error,
-          "Failed to generate email address. Check Redis and domain configuration."
-        )
+    with {:ok, email} <- Mail.create_temp_email(%{"domain" => domain}),
+         {:ok, updated} <- activate(socket, email) do
+      updated
+    else
+      _ -> assign(socket, :error, "We couldn’t create an address. Please try again.")
     end
   end
 
@@ -236,29 +343,9 @@ defmodule TempmailWeb.HomeLive do
   defp temp_address(%{temp_email: %{} = email}), do: email[:address] || email["address"]
 
   defp format_ttl(seconds) do
-    minutes = div(seconds, 60)
-    secs = rem(seconds, 60)
-    "#{minutes}:#{String.pad_leading(Integer.to_string(secs), 2, "0")}"
-  end
-
-  defp format_received(nil), do: ""
-
-  defp format_received(value) when is_integer(value) do
-    value
-    |> DateTime.from_unix!(:millisecond)
-    |> Calendar.strftime("%b %-d, %H:%M")
-  rescue
-    _ -> ""
-  end
-
-  defp format_received(value) when is_binary(value), do: value
-
-  defp email_initial(email) do
-    email
-    |> Map.get("from", "M")
-    |> String.first()
-    |> Kernel.||("M")
-    |> String.upcase()
+    parts = [rem(div(seconds, 60), 60), rem(seconds, 60)]
+    parts = if seconds >= 3600, do: [div(seconds, 3600) | parts], else: parts
+    Enum.map_join(parts, ":", &String.pad_leading(Integer.to_string(&1), 2, "0"))
   end
 
   @base_url "https://tempmailcentral.com"
@@ -300,14 +387,4 @@ defmodule TempmailWeb.HomeLive do
       "en_US"
     )
   end
-
-  defp format_count(n) when is_integer(n) and n >= 1000 do
-    n
-    |> div(1000)
-    |> Kernel.*(1000)
-    |> Integer.to_string()
-    |> String.replace(~r/(\d)(?=(\d{3})+$)/, "\\1,")
-  end
-
-  defp format_count(n), do: Integer.to_string(n)
 end

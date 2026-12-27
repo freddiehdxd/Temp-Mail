@@ -1,6 +1,7 @@
 defmodule TempmailWeb.MailboxesLive do
   use TempmailWeb, :live_view
 
+  import TempmailWeb.InboxComponents
   alias Tempmail.Mail
 
   @impl true
@@ -12,7 +13,7 @@ defmodule TempmailWeb.MailboxesLive do
 
     if connected?(socket) do
       Enum.each(mailboxes, fn mb ->
-        Phoenix.PubSub.subscribe(Tempmail.PubSub, Mail.inbox_topic(mb.address))
+        Phoenix.PubSub.subscribe(Tempmail.PubSub, Mail.mailbox_topic(mb.id))
       end)
     end
 
@@ -22,6 +23,7 @@ defmodule TempmailWeb.MailboxesLive do
      |> assign(:locale, Map.get(params, "locale", "en"))
      |> assign(:mailboxes, mailboxes)
      |> assign(:selected_mailbox, selected)
+     |> assign(:remote_images, false)
      |> assign(:selected_email, nil)
      |> assign(:show_new, Map.get(params, "new") == "true")
      |> assign(:domains, domains)
@@ -37,10 +39,6 @@ defmodule TempmailWeb.MailboxesLive do
     {:noreply, refresh_selected(socket)}
   end
 
-  def handle_info({:inbox_email, _message}, socket) do
-    {:noreply, refresh_selected(socket)}
-  end
-
   @impl true
   def handle_event("create", params, socket) do
     default_domain = default_domain(socket.assigns.domains)
@@ -51,7 +49,7 @@ defmodule TempmailWeb.MailboxesLive do
            "name" => Map.get(params, "name", "")
          }) do
       {:ok, mailbox} ->
-        Phoenix.PubSub.subscribe(Tempmail.PubSub, Mail.inbox_topic(mailbox.address))
+        Phoenix.PubSub.subscribe(Tempmail.PubSub, Mail.mailbox_topic(mailbox.id))
         mailboxes = Mail.list_user_mailboxes(socket.assigns.current_user)
         domains = Mail.list_available_mailbox_domains(socket.assigns.current_user)
 
@@ -75,6 +73,8 @@ defmodule TempmailWeb.MailboxesLive do
   def handle_event("show_new", _params, socket), do: {:noreply, assign(socket, :show_new, true)}
   def handle_event("hide_new", _params, socket), do: {:noreply, assign(socket, :show_new, false)}
 
+  def handle_event("load_images", _, socket), do: {:noreply, assign(socket, :remote_images, true)}
+
   def handle_event("select_mailbox", %{"id" => id}, socket) do
     {:noreply,
      socket
@@ -97,6 +97,7 @@ defmodule TempmailWeb.MailboxesLive do
     {:noreply,
      socket
      |> assign(:selected_mailbox, selected_mailbox)
+     |> assign(:remote_images, false)
      |> assign(:selected_email, email && %{email | read: true})}
   end
 

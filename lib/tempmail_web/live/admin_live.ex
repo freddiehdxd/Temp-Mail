@@ -68,105 +68,74 @@ defmodule TempmailWeb.AdminLive do
      |> assign(:unread_contact_count, Support.count_unread_contact_messages())}
   end
 
-  def activity_chart_config(chart_data) do
+  def activity_chart_config(data), do: chart_config("line", data)
+  def bar_chart_config(data), do: chart_config("bar", data)
+
+  defp chart_config(type, data) do
+    series = [
+      {"Addresses created", data.generated, "#8064f9", "rgba(128,100,249,0.25)"},
+      {"Emails received", data.received, "#16b69a", "rgba(22,182,154,0.19)"}
+    ]
+
+    datasets =
+      for {label, values, color, fill} <- series do
+        base = %{label: label, data: values, borderColor: color, backgroundColor: color}
+
+        case type do
+          "line" ->
+            Map.merge(base, %{
+              borderWidth: 2.5,
+              fill: true,
+              cubicInterpolationMode: "monotone",
+              pointRadius: if(length(values) < 3, do: 4, else: 0),
+              pointHoverRadius: 4,
+              pointBackgroundColor: color,
+              _gradient: %{from: fill, to: "transparent"}
+            })
+
+          "bar" ->
+            Map.merge(base, %{borderRadius: 5, borderSkipped: false, maxBarThickness: 26})
+        end
+      end
+
     %{
-      type: "line",
-      data: %{
-        labels: chart_data.labels,
-        datasets: [
-          %{
-            label: "Generated",
-            data: chart_data.generated,
-            borderColor: "#3b82f6",
-            borderWidth: 2,
-            fill: true,
-            tension: 0.4,
-            pointRadius: 0,
-            pointHoverRadius: 4,
-            _gradient: %{from: "rgba(59,130,246,0.25)", to: "rgba(59,130,246,0)"}
-          },
-          %{
-            label: "Received",
-            data: chart_data.received,
-            borderColor: "#8b5cf6",
-            borderWidth: 2,
-            fill: true,
-            tension: 0.4,
-            pointRadius: 0,
-            pointHoverRadius: 4,
-            _gradient: %{from: "rgba(139,92,246,0.25)", to: "rgba(139,92,246,0)"}
-          }
-        ]
-      },
+      type: type,
+      data: %{labels: data.labels, datasets: datasets},
       options: %{
         responsive: true,
         maintainAspectRatio: false,
         interaction: %{mode: "index", intersect: false},
         plugins: %{
-          legend: %{display: true, position: "top", labels: %{usePointStyle: true, padding: 20}},
-          tooltip: %{
-            backgroundColor: "rgba(15,23,42,0.9)",
-            titleColor: "#f8fafc",
-            bodyColor: "#cbd5e1",
-            borderColor: "rgba(148,163,184,0.2)",
-            borderWidth: 1,
-            padding: 12,
-            cornerRadius: 8
-          }
-        },
-        scales: %{
-          x: %{grid: %{display: false}, ticks: %{color: "#94a3b8", font: %{size: 11}}},
-          y: %{
-            beginAtZero: true,
-            grid: %{color: "rgba(148,163,184,0.1)"},
-            ticks: %{color: "#94a3b8", font: %{size: 11}}
-          }
-        }
-      }
-    }
-  end
-
-  def bar_chart_config(chart_data) do
-    %{
-      type: "bar",
-      data: %{
-        labels: chart_data.labels,
-        datasets: [
-          %{
-            label: "Generated",
-            data: chart_data.generated,
-            backgroundColor: "#3b82f6",
-            borderRadius: 6,
-            borderSkipped: false
+          legend: %{
+            position: "bottom",
+            align: "start",
+            labels: %{
+              usePointStyle: true,
+              pointStyle: "circle",
+              boxWidth: 8,
+              boxHeight: 8,
+              padding: 18
+            }
           },
-          %{
-            label: "Received",
-            data: chart_data.received,
-            backgroundColor: "#8b5cf6",
-            borderRadius: 6,
-            borderSkipped: false
-          }
-        ]
-      },
-      options: %{
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: %{
-          legend: %{display: true, position: "top", labels: %{usePointStyle: true, padding: 20}},
           tooltip: %{
-            backgroundColor: "rgba(15,23,42,0.9)",
-            titleColor: "#f8fafc",
-            bodyColor: "#cbd5e1",
+            backgroundColor: "#151530",
+            titleColor: "#ffffff",
+            bodyColor: "#efedff",
             padding: 12,
-            cornerRadius: 8
+            cornerRadius: 10,
+            usePointStyle: true
           }
         },
         scales: %{
-          x: %{grid: %{display: false}, ticks: %{color: "#94a3b8", font: %{size: 11}}},
+          x: %{
+            grid: %{display: false},
+            border: %{display: false},
+            ticks: %{maxRotation: 0, autoSkipPadding: 15}
+          },
           y: %{
             beginAtZero: true,
-            grid: %{color: "rgba(148,163,184,0.1)"},
-            ticks: %{color: "#94a3b8", font: %{size: 11}}
+            border: %{display: false},
+            ticks: %{precision: 0, maxTicksLimit: 6, padding: 8}
           }
         }
       }
@@ -187,7 +156,7 @@ defmodule TempmailWeb.AdminLive do
     Float.round((current - previous) / previous * 100, 1)
   end
 
-  defp build_chart_data(stats) do
+  def build_chart_data(stats) do
     sorted = Enum.sort_by(stats, & &1.date, Date)
 
     %{

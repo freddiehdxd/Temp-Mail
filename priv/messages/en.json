@@ -32,13 +32,13 @@
     "title": "Free Temporary Email - Disposable Inbox in Seconds",
     "subtitle": "Get free instant disposable email addresses to protect your privacy",
     "description": "Generate a free temporary email address that deletes itself after 10 minutes - or keep it up to 30 days with a free account. Real-time inbox, no registration.",
-    "generateButton": "Generate New Email",
-    "yourEmail": "Your Temporary Email",
-    "copyEmail": "Copy Email Address",
+    "generateButton": "New address",
+    "yourEmail": "Your temporary email",
+    "copyEmail": "Copy address",
     "refreshInbox": "Refresh Inbox",
-    "extendTime": "Extend Time",
-    "timeRemaining": "Time Remaining",
-    "noEmails": "No emails yet",
+    "extendTime": "Extend time",
+    "timeRemaining": "Expires in",
+    "noEmails": "Waiting for mail",
     "waitingForEmails": "Waiting for incoming emails...",
     "features": {
       "title": "Why Use TempMail?",
@@ -61,19 +61,19 @@
       }
     },
     "howItWorks": {
-      "title": "How It Works",
+      "title": "How it works",
       "subtitle": "Get started in seconds with three simple steps",
       "step1": {
-        "title": "Get Instant Email",
-        "description": "A temporary email is generated automatically when you visit"
+        "title": "Copy your address",
+        "description": "Your inbox is ready when you arrive. Copy the address or choose a different domain."
       },
       "step2": {
-        "title": "Use It Anywhere",
-        "description": "Copy and use it for sign-ups, verifications, or any service"
+        "title": "Use it to sign up",
+        "description": "Paste it into a signup form. New messages appear here automatically."
       },
       "step3": {
-        "title": "Expires on Its Own",
-        "description": "Everything is deleted when the timer ends - after 10 minutes by default, or later if you extend it"
+        "title": "Keep what you need",
+        "description": "Copy a code or extend the timer. When time runs out, the inbox is erased."
       }
     },
     "useCases": {
@@ -111,7 +111,7 @@
       "question9": "Who can read a temporary inbox?",
       "answer9": "While it is active, anyone who knows the exact address can open it - there is no password. Protection comes from the address being one of 3.6 quadrillion combinations and from its short lifetime. Never send sensitive information to a temporary address; permanent mailboxes are private to your account.",
       "question10": "What data does TempMail Central keep?",
-      "answer10": "Temporary mail lives in memory and is erased at expiry. Beyond that: daily aggregate counters, 14-day web server logs, and account data if you register. No visitor profiles, no analytics trackers, no selling data - the details are in our Privacy Policy."
+      "answer10": "Temporary mail lives in memory and is erased at expiry. Beyond that: daily aggregate counters, 14-day web server logs, and account data if you register. We use TrackHaven for site analytics. See our Privacy Policy for details."
     },
     "whyChoose": {
       "title": "Why Choose",
@@ -123,7 +123,7 @@
       },
       "privacyFirst": {
         "title": "Privacy First",
-        "description": "Temporary inboxes live in memory and erase themselves at expiry. We keep no visitor profiles, run no analytics trackers, and never sell personal data - what we do log is spelled out in our Privacy Policy."
+        "description": "Temporary inboxes live in memory and erase themselves at expiry. Our Privacy Policy describes site analytics, advertising and what we log."
       },
       "multiLanguage": {
         "title": "20+ Languages",
@@ -157,7 +157,7 @@
     },
     "quickStats": {
       "private": "Private",
-      "endToEnd": "Erased on expiry",
+      "endToEnd": "Messages disappear when this address expires.",
       "instant": "Instant",
       "realTime": "Real-time",
       "autoDelete": "Auto-delete",
@@ -218,7 +218,7 @@
       },
       "logging": {
         "title": "What we log",
-        "description": "Daily totals (inboxes created, mail received), plus standard web server logs kept for 14 days. No analytics trackers, no visitor profiles, and personal data is never sold."
+        "description": "Daily totals (inboxes created, mail received), plus standard web server logs kept for 14 days. We also use TrackHaven for site analytics."
       },
       "abuse": {
         "title": "Abuse prevention",
@@ -231,7 +231,7 @@
   "inbox": {
     "title": "Inbox",
     "empty": "Your inbox is empty",
-    "emptyDescription": "Emails sent to your temporary address will appear here",
+    "emptyDescription": "Messages sent to your temporary address will appear here.",
     "from": "From",
     "subject": "Subject",
     "received": "Received",
@@ -246,7 +246,7 @@
     "generateNew": "Generate New Address"
   },
   "auth": {
-    "signIn": "Sign In",
+    "signIn": "Sign in",
     "signOut": "Sign Out",
     "signInWith": "Sign in with {provider}",
     "signingIn": "Signing in...",
@@ -399,7 +399,7 @@
     "recentEmails": {
       "title": "Recent Emails",
       "viewAll": "View All",
-      "noEmails": "No emails yet",
+      "noEmails": "Waiting for mail",
       "noEmailsDescription": "Emails sent to your mailboxes will appear here",
       "to": "to"
     },

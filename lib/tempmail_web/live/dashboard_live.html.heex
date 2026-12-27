@@ -1,88 +1,43 @@
 <.dashboard_shell current_user={@current_user} locale={@locale} active={:overview}>
-  <div class="space-y-8 tm-animate-fade-in-up">
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+  <div class="tm-overview space-y-6">
+    <div class="tm-welcome">
       <div>
-        <h1 class="text-3xl font-bold text-slate-950">
+        <h1 class="text-3xl font-bold">
           Welcome{if @current_user.name,
             do: ", #{String.split(@current_user.name) |> hd()}",
             else: ""}!
         </h1>
-        <p class="mt-1 text-slate-500">
+        <p class="mt-1">
           Manage your permanent mailboxes, custom domains, and saved messages.
         </p>
       </div>
       <.link
         navigate={
           if @locale == "en",
-            do: ~p"/dashboard/mailboxes?new=true",
-            else: "/#{@locale}/dashboard/mailboxes?new=true"
+            do: ~p"/dashboard/temp",
+            else: "/#{@locale}/dashboard/temp"
         }
-        class="tm-btn-gradient gap-2"
+        class="tm-create"
       >
-        <.icon name="hero-plus" class="h-5 w-5" /> Create Mailbox
+        <.icon name="hero-clock" class="h-5 w-5" /> Open temp inbox
       </.link>
     </div>
 
-    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-      <div class="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div class="absolute inset-0 bg-gradient-to-br from-indigo-500 to-indigo-600 opacity-5">
-        </div>
-        <div class="relative flex items-start justify-between">
-          <div>
-            <p class="text-sm font-medium text-slate-500">Total Mailboxes</p>
-            <p class="mt-3 text-3xl font-bold text-slate-950">{length(@mailboxes)}</p>
-            <p class="mt-1 text-xs text-slate-500">Persistent addresses</p>
-          </div>
-          <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-600">
-            <.icon name="hero-inbox" class="h-5 w-5 text-white" />
-          </div>
-        </div>
+    <dl class="tm-metrics">
+      <div :for={
+        {label, value, icon} <- [
+          {"Mailboxes", length(@mailboxes), "hero-inbox-stack"},
+          {"Total emails", @total_emails, "hero-envelope"},
+          {"Unread", @unread_emails, "hero-envelope-open"},
+          {"Storage", "Forever", "hero-clock"}
+        ]
+      }>
+        <dt><.icon name={icon} class="h-[18px] w-[18px]" />{label}</dt>
+        <dd>{value}</dd>
       </div>
-      <div class="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div class="absolute inset-0 bg-gradient-to-br from-purple-500 to-purple-600 opacity-5">
-        </div>
-        <div class="relative flex items-start justify-between">
-          <div>
-            <p class="text-sm font-medium text-slate-500">Total Emails</p>
-            <p class="mt-3 text-3xl font-bold text-slate-950">{@total_emails}</p>
-            <p class="mt-1 text-xs text-slate-500">Across all mailboxes</p>
-          </div>
-          <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-purple-500 to-purple-600">
-            <.icon name="hero-envelope" class="h-5 w-5 text-white" />
-          </div>
-        </div>
-      </div>
-      <div class="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div class="absolute inset-0 bg-gradient-to-br from-amber-500 to-amber-600 opacity-5">
-        </div>
-        <div class="relative flex items-start justify-between">
-          <div>
-            <p class="text-sm font-medium text-slate-500">Unread</p>
-            <p class="mt-3 text-3xl font-bold text-slate-950">{@unread_emails}</p>
-            <p class="mt-1 text-xs text-slate-500">New messages</p>
-          </div>
-          <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-amber-500 to-amber-600">
-            <.icon name="hero-sparkles" class="h-5 w-5 text-white" />
-          </div>
-        </div>
-      </div>
-      <div class="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div class="absolute inset-0 bg-gradient-to-br from-emerald-500 to-emerald-600 opacity-5">
-        </div>
-        <div class="relative flex items-start justify-between">
-          <div>
-            <p class="text-sm font-medium text-slate-500">Storage</p>
-            <p class="mt-3 text-3xl font-bold text-slate-950">Forever</p>
-            <p class="mt-1 text-xs text-slate-500">Emails never expire</p>
-          </div>
-          <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-600">
-            <.icon name="hero-clock" class="h-5 w-5 text-white" />
-          </div>
-        </div>
-      </div>
-    </div>
+    </dl>
 
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+    <div class="tm-panes">
       <section class="rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="flex items-center justify-between border-b border-slate-200 p-5">
           <h2 class="flex items-center gap-2 text-lg font-bold text-slate-950">
@@ -100,23 +55,19 @@
           </.link>
         </div>
         <div class="divide-y divide-slate-100">
-          <div
+          <.link
             :for={email <- @emails}
+            navigate={
+              if @locale == "en",
+                do: ~p"/dashboard/mailboxes?mailbox=#{email.mailbox_id}",
+                else: "/#{@locale}/dashboard/mailboxes?mailbox=#{email.mailbox_id}"
+            }
             class={[
               "flex items-start gap-3 p-4 transition-colors hover:bg-slate-50",
               !email.read && "bg-indigo-50/50"
             ]}
           >
-            <div class={[
-              "flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full",
-              email.read && "bg-slate-100",
-              !email.read && "bg-gradient-to-br from-indigo-500 to-purple-600"
-            ]}>
-              <.icon :if={email.read} name="hero-envelope" class="h-4 w-4 text-slate-400" />
-              <span :if={!email.read} class="text-sm font-semibold text-white">
-                {String.first(email.from || "?") |> String.upcase()}
-              </span>
-            </div>
+            <TempmailWeb.InboxComponents.sender_logo from={email.from} />
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2">
                 <span class={["truncate text-sm", !email.read && "font-semibold"]}>
@@ -130,10 +81,10 @@
                 To {email.mailbox.name || email.mailbox.address}
               </p>
             </div>
-          </div>
+          </.link>
           <div :if={@emails == []} class="p-8 text-center">
-            <.icon name="hero-envelope-open" class="mx-auto h-12 w-12 text-slate-300" />
-            <p class="mt-3 text-slate-500">No emails yet</p>
+            <img src={~p"/images/waiting.svg"} alt="" width="112" height="68" class="mx-auto" />
+            <p class="mt-3 font-semibold">No emails yet</p>
             <p class="text-sm text-slate-500">
               Messages to your permanent mailboxes will appear here.
             </p>
@@ -197,8 +148,8 @@
             </div>
           </.link>
           <div :if={@mailboxes == []} class="p-8 text-center">
-            <.icon name="hero-inbox" class="mx-auto h-12 w-12 text-slate-300" />
-            <p class="mt-3 text-slate-500">No mailboxes yet</p>
+            <img src={~p"/images/mailbox.svg"} class="mx-auto" width="112" height="76" alt="" />
+            <p class="mt-3 font-semibold">No mailboxes yet</p>
             <p class="mb-4 text-sm text-slate-500">
               Create a permanent address to keep messages.
             </p>
@@ -217,36 +168,38 @@
       </section>
     </div>
 
-    <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+    <div class="tm-quick">
       <.link
         navigate={
           if @locale == "en",
-            do: ~p"/dashboard/mailboxes?new=true",
-            else: "/#{@locale}/dashboard/mailboxes?new=true"
+            do: ~p"/dashboard/domains",
+            else: "/#{@locale}/dashboard/domains"
         }
         class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-lg"
       >
         <div class="flex items-center gap-4">
           <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-indigo-100 transition-transform group-hover:scale-110">
-            <.icon name="hero-plus" class="h-6 w-6 text-indigo-600" />
+            <.icon name="hero-globe-alt" class="h-6 w-6 text-indigo-600" />
           </div>
           <div>
-            <h3 class="font-semibold text-slate-950">Create Mailbox</h3>
-            <p class="text-sm text-slate-500">Add a permanent email address</p>
+            <h3 class="font-semibold text-slate-950">My Domains</h3>
+            <p class="text-sm text-slate-500">Manage custom domains</p>
           </div>
         </div>
       </.link>
       <.link
-        navigate={if @locale == "en", do: ~p"/", else: "/#{@locale}"}
+        navigate={
+          if @locale == "en", do: ~p"/dashboard/starred", else: "/#{@locale}/dashboard/starred"
+        }
         class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-lg"
       >
         <div class="flex items-center gap-4">
           <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-purple-100 transition-transform group-hover:scale-110">
-            <.icon name="hero-clock" class="h-6 w-6 text-purple-600" />
+            <.icon name="hero-star" class="h-6 w-6 text-purple-600" />
           </div>
           <div>
-            <h3 class="font-semibold text-slate-950">Temp Email</h3>
-            <p class="text-sm text-slate-500">Generate a temporary address</p>
+            <h3 class="font-semibold text-slate-950">Starred</h3>
+            <p class="text-sm text-slate-500">Find your starred emails</p>
           </div>
         </div>
       </.link>
@@ -258,7 +211,7 @@
       >
         <div class="flex items-center gap-4">
           <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-emerald-100 transition-transform group-hover:scale-110">
-            <.icon name="hero-star" class="h-6 w-6 text-emerald-600" />
+            <.icon name="hero-cog-6-tooth" class="h-6 w-6 text-emerald-600" />
           </div>
           <div>
             <h3 class="font-semibold text-slate-950">Preferences</h3>

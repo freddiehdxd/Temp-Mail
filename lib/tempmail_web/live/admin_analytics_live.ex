@@ -29,7 +29,7 @@ defmodule TempmailWeb.AdminAnalyticsLive do
   defp assign_stats(socket, stats) do
     total_generated = Enum.reduce(stats, 0, &(&1.generated + &2))
     total_received = Enum.reduce(stats, 0, &(&1.received + &2))
-    avg_daily = if length(stats) > 0, do: round(total_generated / length(stats)), else: 0
+    avg_daily = round(total_generated / socket.assigns.days)
 
     conversion =
       if total_generated > 0, do: round(total_received / total_generated * 100), else: 0
@@ -38,6 +38,7 @@ defmodule TempmailWeb.AdminAnalyticsLive do
 
     socket
     |> assign(:stats, stats)
+    |> assign(:chart_data, TempmailWeb.AdminLive.build_chart_data(stats))
     |> assign(:total_generated, total_generated)
     |> assign(:total_received, total_received)
     |> assign(:avg_daily, avg_daily)

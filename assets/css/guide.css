@@ -1,0 +1,47 @@
+.tm-guide {
+  background:var(--surface);
+  border-top:1px solid var(--line);
+  overflow-wrap:anywhere;
+}
+.tm-guide-inner { width:min(952px,100% - 48px); margin:auto; padding-bottom:48px }
+.tm-guide h2 { font-size:clamp(26px,3vw,32px); font-weight:680; line-height:1.16; letter-spacing:-.045em }
+.tm-guide h3 { font-size:17px; font-weight:635; margin:22px 0 7px }
+.tm-guide p, .tm-guide li { color:var(--sub); font-size:15px; line-height:1.65 }
+.tm-guide a { display:inline-flex; gap:6px; align-items:center; color:var(--accent); font-size:14px; font-weight:570 }
+.tm-guide a:hover { text-decoration:underline; text-underline-offset:4px }
+.tm-guide ul { padding-left:19px; list-style:disc }
+.tm-guide ol { display:grid; grid-template-columns:repeat(3,1fr); gap:6%; margin:32px 0 0 }
+.tm-guide ol h3 { color:var(--ink); margin-top:16px; font-size:18px }
+#how-it-works { padding:52px 0 }
+#how-it-works li { position:relative }
+#how-it-works li:not(:last-child)::before { content:""; position:absolute; left:65px; right:0; top:22px; border-top:1.5px dashed var(--line) }
+.tm-step { width:45px; height:45px; display:grid; place-items:center; background:var(--tint); color:var(--accent); border-radius:15px }
+.tm-learn { display:grid; grid-template-columns:1fr 2fr; gap:7%; padding:44px 0; border-top:1px solid var(--line) }
+.tm-learn h2 { margin:12px 0 14px }
+.tm-learn details { padding-bottom:18px }
+.tm-learn details:not([open]) { padding-bottom:0 }
+.tm-learn details + details { border-top:1px solid var(--line) }
+.tm-learn summary { display:flex; gap:16px; align-items:center; justify-content:space-between; list-style:none; font-weight:570; font-size:16px; padding:16px 0; cursor:pointer }
+.tm-learn summary::-webkit-details-marker { display:none }
+.tm-learn summary::after { content:""; width:14px; height:14px; flex:none; background:linear-gradient(currentColor,currentColor) center/100% 1.6px no-repeat,linear-gradient(currentColor,currentColor) center/1.6px 100% no-repeat; color:var(--sub); transition:transform .18s }
+.tm-learn details[open] summary::after { transform:rotate(45deg) }
+.tm-learn summary:hover, .tm-learn details[open] summary { color:var(--accent) }
+.tm-learn details p + p, .tm-learn details a, .tm-learn details p + ul { margin-top:12px }
+.tm-learn table { font-size:14px; table-layout:fixed; width:100%; text-align:left }
+.tm-learn th,.tm-learn td { padding:12px 8px; border-bottom:1px solid var(--line) }
+.tm-learn th { font-weight:600 }
+.tm-learn td { color:var(--sub) }
+.tm-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:22px; padding:32px 0; border-top:1px solid var(--line); text-align:center; font-size:13px; color:var(--sub) }
+.tm-stats strong { display:block; color:var(--ink); font-size:24px; font-weight:650; letter-spacing:-.035em }
+.tm-guide a.tm-start { display:flex; margin:auto; width:fit-content; padding:10px 16px; border-radius:12px; background:var(--tint) }
+@media(max-width:720px){
+  .tm-guide ol,.tm-learn { grid-template-columns:1fr; gap:20px }
+  #how-it-works,.tm-learn { padding:32px 0 }
+  #how-it-works li { padding-left:56px }
+  .tm-step { position:absolute; top:0; left:0; width:40px; height:40px }
+  #how-it-works li::before { display:none }
+  .tm-guide ol h3 { margin:0 0 4px }
+  .tm-stats { grid-template-columns:1fr 1fr }
+  .tm-learn table { font-size:12px }
+  .tm-learn td,.tm-learn th { padding:10px 4px }
+}

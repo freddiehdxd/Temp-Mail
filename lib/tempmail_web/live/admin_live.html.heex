@@ -7,19 +7,19 @@
           Dashboard
         </h1>
         <p class="mt-1 text-slate-500">
-          Welcome back. Here's what's happening with your email service.
+          Mail delivery and account activity across your domains.
         </p>
       </div>
       <div class="flex items-center gap-2 text-sm text-slate-500">
         <.icon name="hero-clock" class="h-4 w-4" />
-        <span>Last updated: {Calendar.strftime(DateTime.utc_now(), "%I:%M %p")}</span>
+        <span>Updated {Calendar.strftime(DateTime.utc_now(), "%H:%M UTC")}</span>
       </div>
     </div>
 
     <%!-- Stat Cards --%>
-    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="tm-admin-stats">
       <.stat_card
-        title="Emails Generated"
+        title="Addresses created"
         value={@total_generated}
         subtitle="Last 7 days"
         trend={@generated_trend}
@@ -28,7 +28,7 @@
         href={if @locale == "en", do: ~p"/admin/analytics", else: "/#{@locale}/admin/analytics"}
       />
       <.stat_card
-        title="Emails Received"
+        title="Emails received"
         value={@total_received}
         subtitle="Last 7 days"
         trend={@received_trend}
@@ -37,7 +37,7 @@
         href={if @locale == "en", do: ~p"/admin/analytics", else: "/#{@locale}/admin/analytics"}
       />
       <.stat_card
-        title="Active Domains"
+        title="Active domains"
         value={Enum.count(@domains, & &1.is_active)}
         subtitle={"#{length(@domains)} total configured"}
         icon="hero-globe-alt"
@@ -45,7 +45,7 @@
         href={if @locale == "en", do: ~p"/admin/domains", else: "/#{@locale}/admin/domains"}
       />
       <.stat_card
-        title="Total Users"
+        title="Total users"
         value={length(@users)}
         subtitle={"+#{@new_users_count} this week"}
         icon="hero-users"
@@ -55,11 +55,16 @@
     </div>
 
     <%!-- Charts Row --%>
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-      <.chart_card title="Activity Trend" subtitle="Email generation and delivery over time">
-        <div class="h-72">
+    <div class="tm-panes">
+      <.chart_card
+        title="Activity Trend"
+        subtitle="Addresses created and emails received over 14 days"
+      >
+        <div class="tm-plot">
           <canvas
             id="activity-chart"
+            role="img"
+            aria-label="Address creation and incoming email trend"
             phx-hook="ChartHook"
             data-config={Jason.encode!(activity_chart_config(@chart_data))}
             phx-update="ignore"
@@ -67,10 +72,12 @@
           </canvas>
         </div>
       </.chart_card>
-      <.chart_card title="Daily Breakdown" subtitle="Generated vs received per day">
-        <div class="h-72">
+      <.chart_card title="Daily Breakdown" subtitle="Daily volume over 14 days">
+        <div class="tm-plot">
           <canvas
             id="breakdown-chart"
+            role="img"
+            aria-label="Daily totals by category"
             phx-hook="ChartHook"
             data-config={Jason.encode!(bar_chart_config(@chart_data))}
             phx-update="ignore"
@@ -81,7 +88,7 @@
     </div>
 
     <%!-- Bottom Row: Recent Mailboxes + System Status --%>
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+    <div class="tm-panes">
       <section class="rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="border-b border-slate-200 p-5">
           <h2 class="flex items-center gap-2 text-lg font-bold text-slate-950">
@@ -179,8 +186,8 @@
             {title, desc, icon, href, bg_class, icon_class} <- [
               {"Manage Domains", "Add or configure email domains", "hero-globe-alt",
                "/admin/domains", "bg-blue-100", "text-blue-600"},
-              {"View Users", "Manage user accounts", "hero-users", "/admin/users", "bg-purple-100",
-               "text-purple-600"},
+              {"View Users", "Manage user accounts", "hero-users", "/admin/users",
+               "bg-purple-100", "text-purple-600"},
               {"Analytics", "Detailed usage statistics", "hero-chart-bar", "/admin/analytics",
                "bg-emerald-100", "text-emerald-600"},
               {"Settings", "Configure system settings", "hero-cog-6-tooth", "/admin/settings",

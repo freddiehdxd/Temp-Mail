@@ -24,7 +24,7 @@ defmodule TempmailWeb.AdminComponents do
       ])
 
     ~H"""
-    <div class="min-h-screen bg-slate-50">
+    <div class="tm-shell bg-slate-50">
       <aside class="fixed left-0 top-14 z-40 hidden h-[calc(100vh-3.5rem)] w-64 border-r border-slate-200 bg-white md:block">
         <div class="flex h-full flex-col">
           <div class="flex items-center gap-2 border-b border-slate-200 p-4">
@@ -38,6 +38,7 @@ defmodule TempmailWeb.AdminComponents do
             <.link
               :for={item <- @nav_items}
               navigate={admin_path(@locale, item.href)}
+              aria-current={if item.key == @active, do: "page"}
               class={[
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                 item.key == @active && "bg-blue-600 text-white",
@@ -56,6 +57,7 @@ defmodule TempmailWeb.AdminComponents do
           <.link
             :for={item <- @nav_items}
             navigate={admin_path(@locale, item.href)}
+            aria-current={if item.key == @active, do: "page"}
             class={[
               "inline-flex flex-shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold",
               item.key == @active && "bg-blue-600 text-white",
@@ -88,25 +90,10 @@ defmodule TempmailWeb.AdminComponents do
 
   def stat_card(assigns) do
     ~H"""
-    <.link
-      navigate={@href}
-      class="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg"
-    >
-      <div class={"absolute right-0 top-0 h-32 w-32 translate-x-12 -translate-y-12 rounded-full bg-#{@color}-500/10 transition-transform group-hover:scale-125"}>
-      </div>
-      <div class="relative flex items-start justify-between">
-        <div>
-          <p class="text-sm font-medium text-slate-500">{@title}</p>
-          <p class="mt-3 text-3xl font-bold text-slate-950">{@value}</p>
-          <div class="mt-1 flex items-center gap-2">
-            <.trend_badge :if={@trend} value={@trend} />
-            <p class="text-xs text-slate-500">{@subtitle}</p>
-          </div>
-        </div>
-        <div class={"rounded-xl bg-#{@color}-500/10 p-2.5"}>
-          <.icon name={@icon} class={"h-5 w-5 text-#{@color}-500"} />
-        </div>
-      </div>
+    <.link navigate={@href} class="tm-stat" data-tone={@color}>
+      <span><.icon name={@icon} class="h-[18px] w-[18px]" />{@title}</span>
+      <strong>{@value}</strong>
+      <div><.trend_badge :if={@trend} value={@trend} />{@subtitle}</div>
     </.link>
     """
   end

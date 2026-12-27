@@ -35,36 +35,50 @@ localized_path = fn path ->
   if current_locale == "en", do: path, else: "/#{current_locale}#{path}"
 end %>
 
-<div class="flex min-h-screen flex-col pt-14">
+<div class="tm-site flex min-h-screen flex-col">
   <header
     data-site-header
     class="fixed left-0 right-0 top-0 z-50 h-14 bg-white/90 backdrop-blur-2xl border-b border-slate-900/5 transition-all duration-300"
   >
-    <nav class="container mx-auto flex h-14 items-center justify-between px-4">
-      <.link navigate={localized_path.("/")} class="group flex items-center gap-2.5">
-        <div class="relative">
-          <div class="absolute -inset-1 rounded-2xl bg-gradient-to-br from-indigo-500/20 to-purple-600/20 opacity-0 blur-xl transition-opacity duration-500 group-hover:opacity-100">
-          </div>
-          <img src={~p"/images/logo.svg"} alt="TempMail Central" class="relative h-9 w-9 rounded-[10px] shadow-md ring-1 ring-black/5" />
-        </div>
-        <div class="hidden items-baseline gap-1 sm:flex">
-          <span class="bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 bg-clip-text text-lg font-extrabold tracking-tight text-transparent">
-            TempMail
-          </span>
-          <span class="rounded-md bg-gradient-to-r from-indigo-500/10 to-purple-500/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-indigo-600">
-            Central
-          </span>
-        </div>
+    <nav class="tm-nav mx-auto flex items-center gap-2 px-4 sm:px-8">
+      <.link navigate={localized_path.("/")} class="tm-brand">
+        <img src={~p"/images/logo.svg"} alt="" width="34" height="34" />
+        <span>TempMail <b>Central</b></span>
       </.link>
-
-      <div class="hidden items-center gap-1 md:flex">
+      <div class="tm-nav-links">
+        <a
+          href={
+            if assigns[:seo_page] == :home,
+              do: "#how-it-works",
+              else: locale_home.(current_locale) <> "#how-it-works"
+          }
+          class="inline-flex px-3 text-sm font-medium text-slate-600 hover:text-indigo-600"
+        >
+          {TempmailWeb.I18n.t(current_locale, "home.howItWorks.title", "How it works")}
+        </a>
         <.link
           navigate={localized_path.("/blog")}
           class="relative inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
         >
-          <.icon name="hero-book-open" class="h-4 w-4" />
-          <span class="hidden lg:inline">Blog</span>
+          <span>Blog</span>
         </.link>
+        <a href={
+          if assigns[:seo_page] == :home, do: "#faq", else: locale_home.(current_locale) <> "#faq"
+        }>
+          FAQ
+        </a>
+      </div>
+      <button
+        id="theme-toggle"
+        phx-hook="Theme"
+        type="button"
+        class="tm-tool ml-auto"
+        aria-label={TempmailWeb.I18n.t(current_locale, "common.theme", "Theme")}
+      >
+        <.icon name="hero-moon" class="tm-moon h-5 w-5" />
+        <.icon name="hero-sun" class="tm-sun h-5 w-5" />
+      </button>
+      <div class="hidden items-center gap-1 md:flex">
         <details
           id="desktop-language-menu"
           phx-hook="PersistDetails"
@@ -72,8 +86,9 @@ end %>
           class="group relative"
         >
           <summary class="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 [&::-webkit-details-marker]:hidden">
-            <span class="text-base">{elem(current_language, 1)}</span>
-            <span class="hidden lg:inline">{elem(current_language, 2)}</span>
+            <span class="sr-only">{elem(current_language, 1)}</span>
+            <.icon name="hero-globe-alt" class="h-4 w-4" />
+            <span class="hidden lg:inline">{String.upcase(current_locale)}</span>
             <.icon
               name="hero-chevron-down-mini"
               class="h-3.5 w-3.5 text-slate-400 transition-transform group-open:rotate-180"
@@ -142,9 +157,13 @@ end %>
           <span class="hidden lg:inline">Admin</span>
         </.link>
         <div :if={@current_user} class="mx-1 h-5 w-px bg-slate-200"></div>
-        <.link :if={!@current_user} navigate={~p"/users/log_in"} class="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-indigo-600 to-purple-600 px-4 py-1.5 text-sm font-semibold text-white shadow-sm shadow-indigo-500/25 transition-all hover:shadow-md hover:shadow-indigo-500/30 hover:-translate-y-px">
-          <.icon name="hero-user" class="h-3.5 w-3.5" />
+        <.link
+          :if={!@current_user}
+          navigate={~p"/users/log_in"}
+          class="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-indigo-600 to-purple-600 px-4 py-1.5 text-sm font-semibold text-white shadow-sm shadow-indigo-500/25 transition-all hover:shadow-md hover:shadow-indigo-500/30 hover:-translate-y-px"
+        >
           {TempmailWeb.I18n.t(current_locale, "auth.signIn", "Sign In")}
+          <.icon name="hero-arrow-up-right" class="h-4 w-4" />
         </.link>
         <.link
           :if={@current_user}
@@ -153,7 +172,9 @@ end %>
           class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600"
         >
           <.icon name="hero-arrow-right-start-on-rectangle" class="h-4 w-4" />
-          <span class="hidden lg:inline">{TempmailWeb.I18n.t(current_locale, "auth.signOut", "Sign Out")}</span>
+          <span class="hidden lg:inline">
+            {TempmailWeb.I18n.t(current_locale, "auth.signOut", "Sign Out")}
+          </span>
         </.link>
       </div>
 
@@ -178,6 +199,27 @@ end %>
         </summary>
         <div class="absolute inset-x-0 top-full h-[calc(100dvh-3.5rem)] overflow-auto border-t border-slate-200 bg-white/95 backdrop-blur-xl">
           <div class="container mx-auto space-y-6 px-4 py-6">
+            <a
+              href={
+                if assigns[:seo_page] == :home,
+                  do: "#how-it-works",
+                  else: locale_home.(current_locale) <> "#how-it-works"
+              }
+              class="flex items-center gap-3 px-4 font-semibold"
+            >
+              <.icon name="hero-question-mark-circle" class="h-5 w-5 text-indigo-500" />
+              {TempmailWeb.I18n.t(current_locale, "home.howItWorks.title", "How it works")}
+            </a>
+            <a
+              href={
+                if assigns[:seo_page] == :home,
+                  do: "#faq",
+                  else: locale_home.(current_locale) <> "#faq"
+              }
+              class="flex items-center gap-3 px-4 font-semibold"
+            >
+              <.icon name="hero-chat-bubble-left-right" class="h-5 w-5 text-indigo-500" /> FAQ
+            </a>
             <.link
               navigate={localized_path.("/blog")}
               class="flex h-12 w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 font-semibold shadow-sm"
@@ -313,161 +355,37 @@ end %>
     {@inner_content}
   </main>
 
-  <footer class="relative overflow-hidden">
-    <div class="absolute inset-0 bg-gradient-to-b from-slate-50 to-slate-100"></div>
-    <div class="absolute left-1/2 top-0 h-[400px] w-[800px] -translate-x-1/2 rounded-full bg-gradient-to-r from-indigo-500/5 via-purple-500/5 to-pink-500/5 blur-3xl">
-    </div>
-    <div class="relative">
-      <svg
-        class="-mb-1 h-12 w-full text-white"
-        viewBox="0 0 1440 48"
-        fill="currentColor"
-        preserveAspectRatio="none"
-      >
-        <path d="M0,48L60,42.7C120,37,240,27,360,26.7C480,27,600,37,720,42.7C840,48,960,48,1080,42.7C1200,37,1320,27,1380,21.3L1440,16L1440,0L1380,0C1320,0,1200,0,1080,0C960,0,840,0,720,0C600,0,480,0,360,0C240,0,120,0,60,0L0,0Z">
-        </path>
-      </svg>
-
-      <div class="container mx-auto px-4 py-16">
-        <div class="grid grid-cols-1 gap-12 lg:grid-cols-12">
-          <div class="lg:col-span-5">
-            <.link navigate={~p"/"} class="group mb-6 inline-flex items-center gap-3">
-              <img src={~p"/images/logo.svg"} alt="TempMail Central" class="h-10 w-10 rounded-[10px] shadow-md ring-1 ring-black/5" />
-              <div class="flex items-baseline gap-1">
-                <span class="bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 bg-clip-text text-xl font-extrabold tracking-tight text-transparent">
-                  TempMail
-                </span>
-                <span class="rounded-md bg-gradient-to-r from-indigo-500/10 to-purple-500/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-indigo-600">
-                  Central
-                </span>
-              </div>
-            </.link>
-            <p class="mb-6 max-w-md leading-relaxed text-slate-500">
-              {TempmailWeb.I18n.t(
-                current_locale,
-                "footer.description",
-                "The fastest and most secure temporary email service. Protect your privacy with disposable email addresses that auto-delete. No registration required."
-              )}
-            </p>
-            <div class="mb-6 flex flex-wrap gap-3">
-              <div class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm font-medium shadow-sm">
-                <.icon name="hero-shield-check" class="h-4 w-4 text-indigo-500" />
-                {TempmailWeb.I18n.t(current_locale, "footer.privateSecure", "Private & Secure")}
-              </div>
-              <div class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm font-medium shadow-sm">
-                <.icon name="hero-bolt" class="h-4 w-4 text-indigo-500" />
-                {TempmailWeb.I18n.t(current_locale, "footer.instantDelivery", "Instant Delivery")}
-              </div>
-              <div class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm font-medium shadow-sm">
-                <.icon name="hero-globe-alt" class="h-4 w-4 text-indigo-500" />
-                {TempmailWeb.I18n.t(current_locale, "footer.languages", "20+ Languages")}
-              </div>
-            </div>
-          </div>
-
-          <div class="lg:col-span-7">
-            <div class="grid grid-cols-2 gap-8 sm:grid-cols-3">
-              <div>
-                <h3 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-500">
-                  Product
-                </h3>
-                <ul class="space-y-3">
-                  <li>
-                    <.link
-                      navigate={~p"/"}
-                      class="group inline-flex items-center gap-1 hover:text-indigo-600"
-                    >
-                      <span>Home</span><span class="-translate-x-2 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100">→</span>
-                    </.link>
-                  </li>
-                  <li>
-                    <a
-                      href="/#features"
-                      class="group inline-flex items-center gap-1 hover:text-indigo-600"
-                    >
-                      <span>Features</span><span class="-translate-x-2 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100">→</span>
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="/#how-it-works"
-                      class="group inline-flex items-center gap-1 hover:text-indigo-600"
-                    >
-                      <span>How it works</span><span class="-translate-x-2 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100">→</span>
-                    </a>
-                  </li>
-                  <li>
-                    <.link
-                      navigate={localized_path.("/blog")}
-                      class="group inline-flex items-center gap-1 hover:text-indigo-600"
-                    >
-                      <span>Blog</span><span class="-translate-x-2 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100">→</span>
-                    </.link>
-                  </li>
-                </ul>
-              </div>
-              <div>
-                <h3 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-500">
-                  Legal
-                </h3>
-                <ul class="space-y-3">
-                  <li>
-                    <.link
-                      navigate={~p"/privacy"}
-                      class="group inline-flex items-center gap-1 hover:text-indigo-600"
-                    >
-                      <span>Privacy Policy</span><span class="-translate-x-2 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100">→</span>
-                    </.link>
-                  </li>
-                  <li>
-                    <.link
-                      navigate={~p"/terms"}
-                      class="group inline-flex items-center gap-1 hover:text-indigo-600"
-                    >
-                      <span>Terms of Service</span><span class="-translate-x-2 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100">→</span>
-                    </.link>
-                  </li>
-                </ul>
-              </div>
-              <div>
-                <h3 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-500">
-                  Company
-                </h3>
-                <ul class="space-y-3">
-                  <li>
-                    <.link
-                      navigate={~p"/about"}
-                      class="group inline-flex items-center gap-1 hover:text-indigo-600"
-                    >
-                      <span>About</span><span class="-translate-x-2 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100">→</span>
-                    </.link>
-                  </li>
-                  <li>
-                    <.link
-                      navigate={~p"/contact"}
-                      class="group inline-flex items-center gap-1 hover:text-indigo-600"
-                    >
-                      <span>Contact</span><span class="-translate-x-2 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100">→</span>
-                    </.link>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="border-t border-slate-200">
-        <div class="container mx-auto flex flex-col items-center justify-between gap-4 px-4 py-6 sm:flex-row">
-          <p class="text-sm text-slate-500">
-            © {Date.utc_today().year} TempMail Central. All rights reserved.
-          </p>
-          <p class="flex items-center gap-1 text-sm text-slate-500">
-            Made with <.icon name="hero-heart" class="h-4 w-4 fill-red-500 text-red-500" />
-            for privacy
-          </p>
-        </div>
-      </div>
+  <footer class="tm-footer">
+    <div>
+      <.link navigate={locale_home.(current_locale)} class="tm-brand">
+        <img src={~p"/images/logo.svg"} alt="" width="30" height="30" />
+        <span>TempMail <b>Central</b></span>
+      </.link>
+      <nav aria-label="Footer">
+        <a href={locale_home.(current_locale) <> "#features"}>Features</a>
+        <a href={
+          if assigns[:seo_page] == :home,
+            do: "#how-it-works",
+            else: locale_home.(current_locale) <> "#how-it-works"
+        }>
+          How it works
+        </a>
+        <.link
+          :for={
+            {path, label} <- [
+              {"/blog", "Blog"},
+              {"/about", "About"},
+              {"/contact", "Contact"},
+              {"/privacy", "Privacy Policy"},
+              {"/terms", "Terms of Service"}
+            ]
+          }
+          navigate={localized_path.(path)}
+        >
+          {label}
+        </.link>
+      </nav>
+      <small>© {Date.utc_today().year} TempMail Central</small>
     </div>
   </footer>
 </div>

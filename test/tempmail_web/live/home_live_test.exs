@@ -141,6 +141,51 @@ defmodule TempmailWeb.HomeLiveTest do
     refute has_element?(view, ".tm-avatar img[src^=http]")
   end
 
+  test "creating a mailbox from the New Mailbox form replaces the live temp address", %{
+    conn: conn
+  } do
+    user = user_fixture()
+    {:ok, domain} = Mail.create_domain(%{"domain" => "form.example.test", "is_active" => true})
+    {:ok, temp} = Mail.create_temp_email(%{"domain" => domain.domain})
+    conn = log_in_user(conn, user)
+    {:ok, view, _} = live(put_connect_params(conn, %{"stored_address" => temp.address}), ~p"/")
+    assert current_address(view) == temp.address
+    deliver(temp.address, "Before form save")
+    assert render(view) =~ "Before form save"
+
+    # Same address claimed through create_user_mailbox (dashboard form / API),
+    # not through "Save": the Redis temp inbox used to survive this.
+    [prefix, _] = String.split(temp.address, "@")
+
+    assert {:ok, mailbox} =
+             Mail.create_user_mailbox(user, %{"prefix" => prefix, "domain" => domain.domain})
+
+    assert mailbox.address == temp.address
+    refute current_address(view) == temp.address
+    refute render(view) =~ "Before form save"
+
+    {:ok, mailboxes, _} = live(conn, ~p"/dashboard/mailboxes")
+    assert render(mailboxes) =~ "Before form save"
+    deliver(temp.address, "Permanent after form save")
+    assert render(mailboxes) =~ "Permanent after form save"
+    refute render(view) =~ "Permanent after form save"
+  end
+
+  test "tolerates the restore_or_generate hook event from an older JS bundle", %{conn: conn} do
+    {:ok, other} = Mail.create_temp_email()
+    {:ok, view, _} = live(conn, ~p"/")
+    address = current_address(view)
+
+    # Unknown address: keep what mount chose.
+    render_hook(view, "restore_or_generate", %{"address" => "gone@example.test"})
+    assert current_address(view) == address
+
+    # Live address: switch to it, as the previous bundle expected.
+    render_hook(view, "restore_or_generate", %{"address" => other.address})
+    assert current_address(view) == other.address
+    assert Process.alive?(view.pid)
+  end
+
   defp current_address(view) do
     assert has_element?(view, "#copy-address")
 

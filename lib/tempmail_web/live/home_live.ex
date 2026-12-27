@@ -107,6 +107,16 @@ defmodule TempmailWeb.HomeLive do
     end
   end
 
+  # Tabs still running the previous JS bundle push this hook event right after
+  # joining. Restore that address if it is still live, otherwise keep the one
+  # chosen on mount instead of crashing the view.
+  def handle_event("restore_or_generate", params, socket) do
+    case restore(socket, params["address"]) do
+      {:ok, socket} -> {:noreply, socket}
+      :error -> {:noreply, socket}
+    end
+  end
+
   def handle_event("switch", %{"address" => address}, socket) do
     with true <- Enum.any?(socket.assigns.recent, &(&1.address == address)),
          {:ok, socket} <- restore(socket, address) do

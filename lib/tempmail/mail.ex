@@ -117,7 +117,8 @@ defmodule Tempmail.Mail do
   def get_temp_email(address) when is_binary(address) do
     with {:ok, json} when is_binary(json) <- redis(["GET", temp_key(address)]),
          {:ok, temp_email} <- Jason.decode(json),
-         {:ok, ttl} <- redis(["TTL", temp_key(address)]) do
+         {:ok, ttl} <- redis(["TTL", temp_key(address)]),
+         false <- user_mailbox_address?(address) do
       {:ok, Map.put(temp_email, "ttl", ttl)}
     else
       _ -> {:error, :not_found}
@@ -125,6 +126,16 @@ defmodule Tempmail.Mail do
   end
 
   def get_temp_email(_), do: {:error, :not_found}
+
+  @doc """
+  True when the address is a saved (persistent) user mailbox.
+
+  Incoming mail for such an address is stored in Postgres, so it must never be
+  treated as a temporary inbox even if a stale Redis key still exists.
+  """
+  def user_mailbox_address?(address) when is_binary(address) do
+    Repo.exists?(from(m in UserMailbox, where: m.address == ^String.downcase(address)))
+  end
 
   def refresh_temp_email(address, seconds \\ default_ttl()) do
     with {:ok, temp_email} <- get_temp_email(address) do
@@ -274,34 +285,21 @@ defmodule Tempmail.Mail do
         is_primary: count == 0
       })
       |> Repo.insert()
+      |> case do
+        {:ok, mailbox} ->
+          absorb_temp_inbox(user, mailbox)
+          {:ok, mailbox}
+
+        error ->
+          error
+      end
     end
   end
 
   def promote_temp_email(user, address) do
     with {:ok, _temp_email} <- get_temp_email(address),
          false <- reserved_address?(address),
-         {:ok, inbox} <- get_inbox(address),
          {:ok, mailbox} <- create_user_mailbox(user, %{"address" => address}) do
-      Enum.each(inbox, fn message ->
-        create_user_email(mailbox, normalize_persistent_email(message))
-      end)
-
-      redis(["DEL", temp_key(address)])
-      redis(["DEL", inbox_key(address)])
-
-      Phoenix.PubSub.broadcast_from(
-        Tempmail.PubSub,
-        self(),
-        inbox_topic(address),
-        {:temp_email_promoted, mailbox.address}
-      )
-
-      track_temp_session(
-        user,
-        %{"address" => address, "domain" => mailbox.domain, "expiresAt" => year_from_now_ms()},
-        true
-      )
-
       {:ok, mailbox}
     else
       true -> {:error, :reserved_prefix}
@@ -413,6 +411,42 @@ defmodule Tempmail.Mail do
       _ ->
         :ok
     end)
+  end
+
+  # A saved mailbox must not live on as a temporary inbox too: incoming mail is
+  # routed to Postgres while the home page would keep showing the (now empty)
+  # Redis inbox. This runs for every mailbox creation, whether it came from the
+  # "Save" button or from the New Mailbox form: move any pending temp messages
+  # across, drop the Redis keys, and tell open tabs to replace the address.
+  defp absorb_temp_inbox(user, %UserMailbox{} = mailbox) do
+    address = mailbox.address
+
+    with {:ok, exists} <- redis(["EXISTS", temp_key(address)]),
+         {:ok, inbox} <- get_inbox(address) do
+      if exists == 1 or inbox != [] do
+        Enum.each(inbox, fn message ->
+          create_user_email(mailbox, normalize_persistent_email(message))
+        end)
+
+        redis(["DEL", temp_key(address)])
+        redis(["DEL", inbox_key(address)])
+
+        Phoenix.PubSub.broadcast_from(
+          Tempmail.PubSub,
+          self(),
+          inbox_topic(address),
+          {:temp_email_promoted, address}
+        )
+
+        track_temp_session(
+          user,
+          %{"address" => address, "domain" => mailbox.domain, "expiresAt" => year_from_now_ms()},
+          true
+        )
+      end
+    end
+
+    :ok
   end
 
   def list_user_domains(user) do

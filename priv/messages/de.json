@@ -29,6 +29,7 @@
     "system": "System"
   },
   "home": {
+    "randomAddressHint": "Wir wählen eine zufällige Adresse. Bis du diese Seite verlässt oder neu lädst, kannst du zu deinen letzten fünf aktiven Postfächern zurückkehren.",
     "title": "Kostenlose Temporäre E-Mail - Wegwerf-Postfach in Sekunden",
     "subtitle": "Schützen Sie Ihre Privatsphäre mit Wegwerf-E-Mail-Adressen",
     "description": "Erstellen Sie eine kostenlose temporäre E-Mail-Adresse, die sich nach 10 Minuten von selbst löscht – oder behalten Sie sie mit einem kostenlosen Konto bis zu 30 Tage. Posteingang in Echtzeit, ohne Registrierung.",

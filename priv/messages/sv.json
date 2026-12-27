@@ -29,6 +29,7 @@
     "system": "System"
   },
   "home": {
+    "randomAddressHint": "Vi väljer en slumpmässig adress. Du kan återgå till dina fem senaste aktiva inkorgar tills du lämnar sidan eller laddar om den.",
     "title": "Gratis Tillfällig E-post – Engångsinkorg på Sekunder",
     "subtitle": "Skydda din integritet med engångs-e-postadresser",
     "description": "Skapa en gratis tillfällig e-postadress som raderar sig själv efter 10 minuter – eller behåll den i upp till 30 dagar med ett gratiskonto. Inkorg i realtid, ingen registrering.",

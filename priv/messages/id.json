@@ -29,6 +29,7 @@
     "system": "Sistem"
   },
   "home": {
+    "randomAddressHint": "Kami akan memilih alamat secara acak. Anda dapat kembali ke lima kotak masuk aktif terakhir hingga Anda meninggalkan atau memuat ulang halaman ini.",
     "title": "Email Sementara Gratis - Kotak Masuk Sekali Pakai dalam Hitungan Detik",
     "subtitle": "Lindungi privasi Anda dengan alamat email sekali pakai",
     "description": "Buat alamat email sementara gratis yang terhapus sendiri setelah 10 menit - atau simpan hingga 30 hari dengan akun gratis. Kotak masuk real-time, tanpa pendaftaran.",

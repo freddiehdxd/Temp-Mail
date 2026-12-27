@@ -29,6 +29,7 @@
     "system": "Sistema"
   },
   "home": {
+    "randomAddressHint": "Sceglieremo un indirizzo casuale. Puoi tornare alle ultime cinque caselle attive finché non esci da questa pagina o la ricarichi.",
     "title": "Email Temporanea Gratuita - Casella Usa e Getta in Pochi Secondi",
     "subtitle": "Proteggi la tua privacy con indirizzi email usa e getta",
     "description": "Genera un indirizzo email temporaneo gratuito che si elimina da solo dopo 10 minuti, oppure conservalo fino a 30 giorni con un account gratuito. Casella di posta in tempo reale, senza registrazione.",

@@ -131,7 +131,6 @@ export function setupInbox(hook) {
     if (button.id === "mail-alerts") toggleAlerts()
   }, opts)
 
-  root.addEventListener("submit", e => e.target.closest("dialog")?.close(), opts)
   window.addEventListener("keydown", e => {
     if (e.key === "Escape" && !document.querySelector("dialog[open],details[open] summary:focus")) {
       root.querySelector(".tm-reader [phx-click=back]")?.click()
@@ -155,7 +154,8 @@ export function setupInbox(hook) {
         lastRow = null
         animateOnce(root.querySelector(".tm-horizon"), "is-flying")
         animateOnce(root.querySelector(".tm-address"), "is-changing")
-        root.querySelector("dialog[open]")?.close()
+        // Only the QR code and extension choices belong to the previous address.
+        root.querySelector("#address-qr[open], #extend-address[open]")?.close()
       }
       const reader = root.querySelector("#tm-reader")
       if (Boolean(reader) !== reading) {

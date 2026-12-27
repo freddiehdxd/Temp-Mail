@@ -29,6 +29,7 @@
     "system": "Systeem"
   },
   "home": {
+    "randomAddressHint": "We kiezen een willekeurig adres. Je kunt terug naar je laatste vijf actieve inboxen totdat je deze pagina verlaat of opnieuw laadt.",
     "title": "Gratis Tijdelijke E-mail – Wegwerpinbox in Seconden",
     "subtitle": "Bescherm je privacy met wegwerp e-mailadressen",
     "description": "Genereer een gratis tijdelijk e-mailadres dat zichzelf na 10 minuten verwijdert – of houd het tot 30 dagen met een gratis account. Realtime inbox, geen registratie.",

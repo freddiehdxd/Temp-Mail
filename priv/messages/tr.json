@@ -29,6 +29,7 @@
     "system": "Sistem"
   },
   "home": {
+    "randomAddressHint": "Rastgele bir adres seçeceğiz. Bu sayfadan ayrılana veya sayfayı yenileyene kadar son beş etkin gelen kutunuza dönebilirsiniz.",
     "title": "Ücretsiz Geçici E-posta - Saniyeler İçinde Tek Kullanımlık Gelen Kutusu",
     "subtitle": "Tek kullanımlık e-posta adresleriyle gizliliğinizi koruyun",
     "description": "10 dakika sonra kendini silen ücretsiz bir geçici e-posta adresi oluşturun - ya da ücretsiz bir hesapla 30 güne kadar saklayın. Gerçek zamanlı gelen kutusu, kayıt gerekmez.",

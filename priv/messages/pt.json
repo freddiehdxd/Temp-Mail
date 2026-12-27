@@ -29,6 +29,7 @@
     "system": "Sistema"
   },
   "home": {
+    "randomAddressHint": "Vamos escolher um endereço aleatório. Você pode voltar às cinco últimas caixas de entrada ativas até sair desta página ou recarregá-la.",
     "title": "Email Temporário Gratuito - Caixa de Entrada Descartável em Segundos",
     "subtitle": "Proteja sua privacidade com endereços de email descartáveis",
     "description": "Gere um endereço de email temporário grátis que se apaga sozinho após 10 minutos, ou mantenha esse endereço por até 30 dias com uma conta gratuita. Caixa de entrada em tempo real, sem cadastro.",

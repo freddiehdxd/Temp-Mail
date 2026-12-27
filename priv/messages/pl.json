@@ -29,6 +29,7 @@
     "system": "Systemowy"
   },
   "home": {
+    "randomAddressHint": "Wylosujemy adres. Do czasu opuszczenia lub odświeżenia tej strony możesz wrócić do pięciu ostatnich aktywnych skrzynek.",
     "title": "Darmowy Tymczasowy Email – Jednorazowa Skrzynka w Kilka Sekund",
     "subtitle": "Chroń swoją prywatność z jednorazowymi adresami email",
     "description": "Wygeneruj darmowy tymczasowy adres email, który sam usunie się po 10 minutach – albo zachowaj go nawet przez 30 dni z darmowym kontem. Skrzynka w czasie rzeczywistym, bez rejestracji.",

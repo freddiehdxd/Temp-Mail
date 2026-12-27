@@ -8,9 +8,17 @@
 .tm-dialog::backdrop { background:#0b092c77; backdrop-filter:blur(4px) }
 .tm-dialog h2 { margin-right:30px; font-size:21px; line-height:1.25; font-weight:680 }
 .tm-dialog p { font-size:14px; color:var(--sub); margin:12px 0 20px }
-.tm-dialog label { font-size:14px; font-weight:550 }
-.tm-dialog select { width:100%; margin:6px 0 20px; height:46px }
-.tm-dialog .tm-btn-gradient { width:100% }
+#new-address { background:radial-gradient(ellipse 78% 62% at 0 0,var(--tint),transparent),var(--surface) }
+.tm-new-plane {
+  display:grid; place-items:center; width:52px; height:52px; border-radius:16px; margin-bottom:18px;
+  background:linear-gradient(140deg,#8265ff,#4933ce); box-shadow:inset 0 1px 1px #ffffff55,0 6px 14px -5px #5036d958;
+}
+.tm-new-plane img { transform:translate(1px,1px) rotate(-7deg) }
+#new-heading { letter-spacing:-.025em; margin:0 }
+#new-description { margin:9px 0 24px; line-height:1.55; text-wrap:pretty }
+.tm-new-actions { display:flex; gap:10px; flex-wrap:wrap }
+.tm-new-actions button { flex:1 1 auto; min-height:46px; gap:8px }
+.tm-new-actions .tm-btn-gradient { flex-grow:2 }
 .tm-close { position:absolute; top:14px; right:12px }
 .tm-option { display:flex; align-items:center; justify-content:space-between; padding:15px 0; font-size:15px; font-weight:550; border-top:1px solid var(--line); width:100% }
 .tm-option:hover { color:var(--accent) }

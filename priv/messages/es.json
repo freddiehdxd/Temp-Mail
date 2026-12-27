@@ -29,6 +29,7 @@
     "system": "Sistema"
   },
   "home": {
+    "randomAddressHint": "Elegiremos una dirección al azar. Puedes volver a tus cinco últimas bandejas activas hasta que salgas de esta página o la recargues.",
     "title": "Correo Temporal Gratuito - Bandeja Desechable en Segundos",
     "subtitle": "Protege tu privacidad con direcciones de correo desechables",
     "description": "Genera una dirección de correo temporal gratuita que se elimina sola a los 10 minutos, o consérvala hasta 30 días con una cuenta gratuita. Bandeja de entrada en tiempo real, sin registro.",

@@ -20,7 +20,6 @@ defmodule TempmailWeb.HomeLive do
       |> assign(:emails, [])
       |> assign(:selected_email, nil)
       |> assign(:ttl, 0)
-      |> assign(:domains, Mail.list_active_domains())
       |> assign(:remote_images, false)
       |> assign(:expired, false)
       |> assign(:recent, [])
@@ -97,14 +96,8 @@ defmodule TempmailWeb.HomeLive do
   end
 
   @impl true
-  def handle_event("generate", params, socket) do
-    domain = Map.get(params, "domain", "")
-
-    if domain == "" or Enum.any?(socket.assigns.domains, &(&1.domain == domain)) do
-      {:noreply, generate_temp_email(socket, domain)}
-    else
-      {:noreply, assign(socket, :error, "Choose an available domain.")}
-    end
+  def handle_event("generate", _params, socket) do
+    {:noreply, generate_temp_email(socket)}
   end
 
   # Tabs still running the previous JS bundle push this hook event right after
@@ -335,8 +328,8 @@ defmodule TempmailWeb.HomeLive do
     end
   end
 
-  defp generate_temp_email(socket, domain \\ "") do
-    with {:ok, email} <- Mail.create_temp_email(%{"domain" => domain}),
+  defp generate_temp_email(socket) do
+    with {:ok, email} <- Mail.create_temp_email(),
          {:ok, updated} <- activate(socket, email) do
       updated
     else

@@ -12,7 +12,7 @@ defmodule TempmailWeb.HomeLiveTest do
     deliver(address, "First delivery")
     assert has_element?(view, "button[phx-click=select]", "First delivery")
 
-    render_submit(view, "generate", %{"domain" => ""})
+    view |> element("#new-address button[phx-click=generate]") |> render_click()
     next = current_address(view)
     refute next == address
     deliver(address, "Previous inbox")
@@ -82,14 +82,26 @@ defmodule TempmailWeb.HomeLiveTest do
     refute render(dashboard) =~ "Permanent only"
   end
 
+  test "the new address dialog uses a random active domain without a picker", %{conn: conn} do
+    {:ok, _} = Mail.create_domain(%{"domain" => "post.example", "is_active" => true})
+    {:ok, view, _} = live(conn, ~p"/")
+    assert has_element?(view, "#new-address button[data-close]", "Cancel")
+    refute has_element?(view, "#new-address select")
+    refute has_element?(view, "#new-address [name=domain]")
+    refute render(element(view, "#new-address")) =~ "post.example"
+
+    first = current_address(view)
+    render_click(view, "generate", %{"domain" => "ignored.example"})
+    refute current_address(view) == first
+    assert String.ends_with?(current_address(view), "@post.example")
+  end
+
   test "switches back to an active address with its existing messages", %{conn: conn} do
-    {:ok, domain} = Mail.create_domain(%{"domain" => "post.example", "is_active" => true})
     {:ok, view, _} = live(conn, ~p"/")
     first = current_address(view)
     deliver(first, "Old inbox")
-    view |> form("#address-form", %{"domain" => domain.domain}) |> render_submit()
+    view |> element("#new-address button[phx-click=generate]") |> render_click()
     second = current_address(view)
-    assert String.ends_with?(second, "@post.example")
     refute first == second
     refute render(view) =~ "Old inbox"
     view |> form("#switch-address", %{"address" => first}) |> render_change()

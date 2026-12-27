@@ -46,7 +46,7 @@
             <.icon name="hero-square-2-stack" class="h-5 w-5" />
             <span>{TempmailWeb.I18n.t(@locale, "home.copyEmail", "Copy address")}</span>
           </button>
-          <button data-dialog="new-address" aria-keyshortcuts="Alt+N">
+          <button data-dialog="new-address" aria-haspopup="dialog" aria-keyshortcuts="Alt+N">
             <.icon name="hero-arrow-path" class="h-5 w-5" />
             {TempmailWeb.I18n.t(@locale, "home.generateButton", "New address")}
           </button>
@@ -63,10 +63,11 @@
         </div>
       </section>
       <dialog
-        phx-mounted={JS.ignore_attributes("open")}
         id="new-address"
+        phx-update="ignore"
         class="tm-dialog"
         aria-labelledby="new-heading"
+        aria-describedby="new-description"
       >
         <button
           data-close
@@ -75,22 +76,24 @@
         >
           <.icon name="hero-x-mark" />
         </button>
+        <div class="tm-new-plane" aria-hidden="true">
+          <img src={~p"/images/plane.svg"} width="36" height="29" alt="" />
+        </div>
         <h2 id="new-heading">
           {TempmailWeb.I18n.t(@locale, "inbox.generateNew", "New address")}
         </h2>
-        <p>
-          Switch back to your last five active addresses in this tab until you leave or reload the page.
+        <p id="new-description">
+          {TempmailWeb.I18n.t(@locale, "home.randomAddressHint")}
         </p>
-        <form phx-submit="generate" id="address-form">
-          <label for="domain">Email domain</label>
-          <select id="domain" name="domain">
-            <option value="">Random domain</option>
-            <option :for={domain <- @domains} value={domain.domain}>{domain.domain}</option>
-          </select>
-          <button type="submit" class="tm-btn-gradient">
+        <div class="tm-new-actions">
+          <button type="button" data-close class="tm-btn-outline">
+            {TempmailWeb.I18n.t(@locale, "common.cancel")}
+          </button>
+          <button type="button" phx-click="generate" data-close class="tm-btn-gradient">
+            <.icon name="hero-arrow-path" class="h-[18px] w-[18px] shrink-0" />
             {TempmailWeb.I18n.t(@locale, "home.generateButton", "New address")}
           </button>
-        </form>
+        </div>
       </dialog>
       <dialog
         phx-mounted={JS.ignore_attributes("open")}

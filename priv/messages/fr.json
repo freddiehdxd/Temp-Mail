@@ -29,6 +29,7 @@
     "system": "Système"
   },
   "home": {
+    "randomAddressHint": "Nous choisirons une adresse au hasard. Vous pourrez retrouver vos cinq dernières boîtes actives tant que vous ne quitterez pas cette page et ne la rechargerez pas.",
     "title": "Email Temporaire Gratuit - Boîte Jetable en Quelques Secondes",
     "subtitle": "Protégez votre vie privée avec des adresses email jetables",
     "description": "Générez une adresse email temporaire gratuite qui s'efface d'elle-même au bout de 10 minutes, ou conservez-la jusqu'à 30 jours avec un compte gratuit. Boîte de réception en temps réel, sans inscription.",

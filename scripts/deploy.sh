@@ -61,6 +61,11 @@ log "mix assets.deploy"
 log "mix release --overwrite"
 /usr/local/bin/mix release --overwrite >/dev/null
 
+# The release has its own copy of priv/static now; drop the digest output
+# (hashed copies, .gz files, cache_manifest) so the git tree stays clean.
+log "mix phx.digest.clean --all"
+/usr/local/bin/mix phx.digest.clean --all >/dev/null
+
 log "starting tempmail-$IDLE.service (migrations run on boot)"
 systemctl restart "tempmail-$IDLE.service"
 
